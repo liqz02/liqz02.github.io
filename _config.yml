@@ -5,7 +5,7 @@
 # Site
 title: liqz02
 subtitle: ''
-description: ''
+description: 'liqz02 的个人博客，记录与整理。'
 keywords:
 author: liqz02
 language: en  # 默认英文；中文版见 _config.zh.yml
@@ -96,7 +96,7 @@ ignore:   # 英文站的忽略规则在 _config.en.yml，避免多配置合并�
 # Extensions
 ## Plugins: https://hexo.io/plugins/
 ## Themes: https://hexo.io/themes/
-theme: tranquilpeak
+theme: volantis
 
 # Deployment
 ## Docs: https://hexo.io/docs/one-command-deployment

@@ -1,0 +1,12 @@
+# 侧栏组件覆盖：与主题 _data/widgets.yml 深度合并
+blogger:
+  avatar: ''
+  url: ''
+  title: liqz02
+  subtitle: 记录与整理
+  jinrishici: false
+  social:
+    - icon: fa-brands fa-github
+      url: https://github.com/liqz02
+    - icon: fa-solid fa-envelope
+      url: mailto:2799107054@qq.com

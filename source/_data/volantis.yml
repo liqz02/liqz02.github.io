@@ -1,0 +1,70 @@
+# Volantis 站点级配置：会与主题自带 _config.yml 深度合并
+# 文档：https://volantis.js.org/
+
+# false 关闭环境检查（跳过 hexo -v 子进程检查，CI 里更稳）
+debug: false
+
+# ============ 导航栏 ============
+navbar:
+  visiable: auto
+  logo:
+    img: ''
+    icon: fa-solid fa-blog
+    title: liqz02
+  menu:
+    - name: Blog
+      icon: fa-solid fa-rss
+      url: /
+    - name: Archives
+      icon: fa-solid fa-archive
+      url: archives/
+    - name: Tags
+      icon: fa-solid fa-tags
+      url: tags/
+    - name: GitHub
+      icon: fa-brands fa-github
+      url: https://github.com/liqz02
+  search: Search
+
+# ============ 首页封面 ============
+cover:
+  height_scheme: full
+  layout_scheme: dock
+  display:
+    home: true
+    archive: true
+    others: false
+  background: /images/cover.jpg
+  title: liqz02
+  subtitle: ''
+  search: Search posts
+  features:
+    - name: Blog
+      icon: fa-solid fa-newspaper
+      url: /archives/
+    - name: Tags
+      icon: fa-solid fa-tags
+      url: /tags/
+    - name: Source
+      icon: fa-brands fa-github
+      url: https://github.com/liqz02/liqz02.github.io
+
+# ============ 评论（关闭） ============
+comments:
+  service: false
+
+# ============ 站内搜索（本地索引） ============
+search:
+  enable: true
+  service: hexo
+
+# ============ 页脚 ============
+site_footer:
+  layout: [social, copyright]
+  social:
+    - icon: fa-brands fa-github
+      url: https://github.com/liqz02
+    - icon: fa-solid fa-envelope
+      url: mailto:2799107054@qq.com
+  source:
+  copyright: '[Copyright © 2026 liqz02](/)'
