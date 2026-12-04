@@ -96,7 +96,7 @@ ignore:   # 英文站的忽略规则在 _config.en.yml，避免多配置合并�
 # Extensions
 ## Plugins: https://hexo.io/plugins/
 ## Themes: https://hexo.io/themes/
-theme: fluid
+theme: tranquilpeak
 
 # Deployment
 ## Docs: https://hexo.io/docs/one-command-deployment

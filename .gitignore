@@ -4,3 +4,4 @@ public_zh/
 db.json
 .deploy_git/
 *.log
+_multiconfig.yml
