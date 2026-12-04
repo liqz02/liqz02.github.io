@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<search>
+  
+  
+  
+  <entry>
+    <title>Hello World</title>
+    <link href="/2026/12/04/hello-world/"/>
+    <url>/2026/12/04/hello-world/</url>
+    
+    <content type="html"><![CDATA[<p>Welcome to my site. This blog runs on <a href="https://hexo.io/">Hexo</a> and is deployed to GitHub Pages automatically whenever the source repository is updated.</p><p>The site is bilingual: <strong>English is the default</strong>, and a Chinese version lives under <code>/zh/</code>. Use the small <strong>EN &#x2F; 中文</strong> switch at the bottom-right corner of any page.</p><h2 id="Writing-a-new-post"><a href="#Writing-a-new-post" class="headerlink" title="Writing a new post"></a>Writing a new post</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">hexo new <span class="hljs-string">&quot;My New Post&quot;</span><br></code></pre></td></tr></table></figure><p>Then push the source repository:</p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">git add -A &amp;&amp; git commit -m <span class="hljs-string">&quot;post: my new post&quot;</span> &amp;&amp; git push<br></code></pre></td></tr></table></figure><p>GitHub Actions builds the site and publishes it within a minute or two — no manual deploy step.</p><h2 id="Adding-a-Chinese-version-of-a-post"><a href="#Adding-a-Chinese-version-of-a-post" class="headerlink" title="Adding a Chinese version of a post"></a>Adding a Chinese version of a post</h2><p>Create a second file whose front-matter points at the same permalink and sets <code>lang: zh-CN</code>:</p><figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs yaml"><span class="hljs-meta">---</span><br><span class="hljs-attr">title:</span> <span class="hljs-string">你好，世界</span><br><span class="hljs-attr">date:</span> <span class="hljs-number">2026-12-04 10:00:00</span><br><span class="hljs-attr">permalink:</span> <span class="hljs-number">2026</span><span class="hljs-string">/12/04/hello-world/</span><br><span class="hljs-attr">lang:</span> <span class="hljs-string">zh-CN</span><br><span class="hljs-meta">---</span><br></code></pre></td></tr></table></figure><p>The language switch pairs pages by URL, so the two versions must share the same permalink. Posts without a <code>lang</code> field are shown in both languages.</p>]]></content>
+    
+    
+    
+  </entry>
+  
+  
+  
+  
+</search>
