@@ -1,4 +1,6 @@
 .sass-cache
-assets
 node_modules
 .DS_Store
+
+# 本仓库直接存放主题产物：CI 里没有 Grunt/node-sass 环境，
+# source/assets 必须随源码提交，因此不忽略 assets。
