@@ -12,7 +12,7 @@
 _config.yml          站点配置（标题、作者、url、主题）
 source/_posts/       文章，Markdown
 source/              页面、图片等静态资源
-themes/fluid/        当前启用的主题（indigo、Gradient 备用）
+themes/fluid/        当前启用的主题
 scaffolds/           新建文章模板
 .github/workflows/   构建发布流程
 package.json         依赖清单
@@ -84,6 +84,6 @@ npx hexo server         # 预览 http://localhost:4000/liqz02.github-io/
 
 ## 主题
 
-当前 `theme: fluid`。`themes/` 下还放了 indigo、Gradient 备用，切换只改 `_config.yml` 的 `theme:`。
+当前 `theme: fluid`。换主题时把主题目录放进 `themes/`，再改 `_config.yml` 的 `theme:`。
 
-注意：indigo 这类老主题在 Hexo 8 下会报 `_ is not defined`（依赖 lodash 全局变量），本仓库已经装了 `lodash` 并用 `scripts/legacy-locals.js` 通过 `template_locals` 过滤器把 `_` 补回模板，切回 indigo 也能直接用。别删 `scripts/` 和 `lodash` 依赖。
+注意：indigo 这类老主题在 Hexo 8 下会报 `_ is not defined`（依赖 lodash 全局变量）。本仓库已装 `lodash` 并用 `scripts/legacy-locals.js` 通过 `template_locals` 过滤器把 `_` 补回模板，切到这类主题也能直接用；`scripts/` 和 `lodash` 依赖别删。
