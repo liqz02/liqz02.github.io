@@ -1,7 +1,7 @@
 # liqz02 站点源码
 
-- 线上地址：<https://liqz02.github.io/liqz02.github-io/>
-- 仓库地址：<https://github.com/liqz02/liqz02.github-io>
+- 线上地址：<https://liqz02.github.io/>
+- 仓库地址：<https://github.com/liqz02/liqz02.github.io>
 - 上游工作区：`Ganxy03/Hexo-Blogs` 的 `nodes/liqz02`
 
 **本仓库 `main` 只放源码。** `gh-pages` 分支是 Actions 自动生成的编译产物，不要手改，下次构建会被覆盖。
@@ -23,10 +23,10 @@ package.json         依赖清单
 需要 Node.js 20+、Git。
 
 ```bash
-git clone https://github.com/liqz02/liqz02.github-io.git
-cd liqz02.github-io
+git clone https://github.com/liqz02/liqz02.github.io.git
+cd liqz02.github.io
 npm ci                  # 按 package-lock.json 精确安装，别用 npm install
-npx hexo server         # 预览 http://localhost:4000/liqz02.github-io/
+npx hexo server         # 预览 http://localhost:4000/
 ```
 
 ## 怎么更新
