@@ -58,6 +58,16 @@ search:
   enable: true
   service: hexo
 
+# ============ 文章作者 ============
+# 文章顶部信息里会显示作者；front-matter 写 author: liqz02 即可对应
+article:
+  body:
+    meta_library:
+      author:
+        name: liqz02
+        avatar: /images/avatar.svg
+        url: /
+
 # ============ 页脚 ============
 site_footer:
   layout: [social, copyright]

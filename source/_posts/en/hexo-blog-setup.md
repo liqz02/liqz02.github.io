@@ -2,6 +2,7 @@
 title: Setting Up a Bilingual Hexo Blog from Scratch
 date: 2026-12-04 15:10:00
 lang: en
+author: liqz02
 tags:
   - Hexo
   - Git
@@ -96,6 +97,7 @@ So posts **must live in per-language directories** and **must declare `lang`**:
 title: Title
 date: 2026-12-04 15:10:00
 lang: en
+author: liqz02
 ---
 ```
 

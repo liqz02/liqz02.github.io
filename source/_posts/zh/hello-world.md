@@ -2,6 +2,7 @@
 title: 你好，世界
 date: 2026-12-04 10:00:00
 lang: zh-CN
+author: liqz02
 ---
 
 欢迎来到我的站点。这个博客用 [Hexo](https://hexo.io/) 生成，源码仓库一更新，GitHub Actions 就会自动构建并发布到 GitHub Pages。
@@ -31,6 +32,7 @@ git add -A && git commit -m "post: 文章标题" && git push
 title: Hello World
 date: 2026-12-04 10:00:00
 lang: en
+author: liqz02
 ---
 ```
 

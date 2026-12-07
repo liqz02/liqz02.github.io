@@ -2,6 +2,7 @@
 title: 结构先于明暗：素描第二课·透视与结构线
 date: 2026-12-07 13:20:00
 lang: zh-CN
+author: liqz02
 tags:
  - 素描
  - 绘画基础

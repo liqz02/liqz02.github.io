@@ -2,6 +2,7 @@
 title: "Starting from a Single Line: Your First Lesson in Sketching"
 date: 2026-12-07 12:00:00
 lang: en
+author: liqz02
 tags:
  - Sketching
  - Drawing Basics

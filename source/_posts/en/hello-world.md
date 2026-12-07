@@ -2,6 +2,7 @@
 title: Hello World
 date: 2026-12-04 10:00:00
 lang: en
+author: liqz02
 ---
 
 Welcome to my site. This blog runs on [Hexo](https://hexo.io/) and is deployed to GitHub Pages automatically whenever the source repository is updated.
@@ -32,6 +33,7 @@ title: 你好，世界
 date: 2026-12-04 10:00:00
 permalink: 2026/12/04/hello-world/
 lang: zh-CN
+author: liqz02
 ---
 ```
 

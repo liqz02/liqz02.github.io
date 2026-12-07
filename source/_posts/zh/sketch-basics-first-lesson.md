@@ -2,6 +2,7 @@
 title: 从一根线条开始：素描入门的第一课
 date: 2026-12-07 12:00:00
 lang: zh-CN
+author: liqz02
 tags:
  - 素描
  - 绘画基础

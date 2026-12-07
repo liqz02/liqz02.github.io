@@ -2,6 +2,7 @@
 title: "Structure Before Shading: Sketching Lesson Two — Perspective and Structural Lines"
 date: 2026-12-07 13:20:00
 lang: en
+author: liqz02
 tags:
  - Sketching
  - Drawing Basics

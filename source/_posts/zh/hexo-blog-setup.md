@@ -2,6 +2,7 @@
 title: 从零搭好一个双语 Hexo 博客
 date: 2026-12-04 15:10:00
 lang: zh-CN
+author: liqz02
 tags:
   - Hexo
   - Git
@@ -96,6 +97,7 @@ db.json
 title: 标题
 date: 2026-12-04 15:10:00
 lang: zh-CN
+author: liqz02
 ---
 ```
 
