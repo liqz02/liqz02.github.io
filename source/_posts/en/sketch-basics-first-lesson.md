@@ -3,25 +3,25 @@ title: "Starting from a Single Line: Your First Lesson in Sketching"
 date: 2026-12-07 12:00:00
 lang: en
 tags:
-  - Sketching
-  - Drawing Basics
+ - Sketching
+ - Drawing Basics
 ---
 
 Many people pick up a pencil for the first time and immediately try to draw whatever is in front of them. The lines wobble, the proportions drift, and confidence drains away. The real barrier in sketching isn't "talent" — it's a handful of fundamentals that can be isolated and drilled: how you hold the pencil, how you lay strokes, how you observe, and how light behaves. This piece covers those four things, and leaves a few doors open for what comes next.
 
 ## 1. Your tools don't need to be expensive — just comfortable
 
-To start, four pencils will do: 2H, HB, 2B, and 4B (add a 6B for the darkest passages). The higher the H number, the harder and lighter the lead — good for laying in a sketch. The higher the B number, the softer and blacker — good for blocking in shadows and cast shadows. Choose sketch paper with a textured surface; the grain holds the graphite, and that's what gives a drawing its layers. Add an eraser, a utility knife, and some paper tape and you're set. [Source](https://m.cn-zbhj.com/yishu-baike/1633.html)
+To start, four pencils will do: 2H, HB, 2B, and 4B (add a 6B for the darkest passages). The higher the H number, the harder and lighter the lead — good for laying in a sketch. The higher the B number, the softer and blacker — good for blocking in shadows and cast shadows. Choose sketch paper with a textured surface; the grain holds the graphite, and that's what gives a drawing its layers. Add an eraser, a utility knife, and some paper tape and you're set.
 
 ## 2. Two grips, two different jobs
 
-When blocking in the shape and the big value relationships, hold the pencil "far": palm up, thumb and index finger pinching the middle-to-back of the barrel, the pinky lightly resting on the board as a pivot, and the motion coming from the wrist and arm. That's what lets the line open up. When you move into detail work, switch to a grip closer to handwriting — tip pointing down, held lower, with the fingers and wrist making fine adjustments. [Source](https://m.huahaohua.com/study/2613.html)
+When blocking in the shape and the big value relationships, hold the pencil "far": palm up, thumb and index finger pinching the middle-to-back of the barrel, the pinky lightly resting on the board as a pivot, and the motion coming from the wrist and arm. That's what lets the line open up. When you move into detail work, switch to a grip closer to handwriting — tip pointing down, held lower, with the fingers and wrist making fine adjustments.
 
 ![Long grip used while blocking in a drawing](/images/sketch-basics/grip.jpg)
 
 ## 3. Hatching: every value is built from it
 
-The rules for hatching are plain, but each one has to be met: consistent direction, even spacing, even pressure, a light start and a light finish, thin at both ends and solid in the middle, one stroke at a time — never scrub back and forth. [Source](http://m.toutiao.com/group/6752765933963444744/) Once single-direction strokes are steady, move to cross-hatching, keeping the second layer at least 30 degrees off the first. If an area needs to go darker, add another layer rather than pressing harder. Start with long straight lines (wrist off the paper, eyes on the endpoint rather than the tip), then short strokes and curves. Twenty minutes a day, and you'll see a change within a week.
+The rules for hatching are plain, but each one has to be met: consistent direction, even spacing, even pressure, a light start and a light finish, thin at both ends and solid in the middle, one stroke at a time — never scrub back and forth. Once single-direction strokes are steady, move to cross-hatching, keeping the second layer at least 30 degrees off the first. If an area needs to go darker, add another layer rather than pressing harder. Start with long straight lines (wrist off the paper, eyes on the endpoint rather than the tip), then short strokes and curves. Twenty minutes a day, and you'll see a change within a week.
 
 ![Common hatching patterns and density exercises](/images/sketch-basics/hatching.jpg)
 
