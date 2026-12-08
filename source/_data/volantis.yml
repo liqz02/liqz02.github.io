@@ -62,6 +62,8 @@ search:
 # 文章顶部信息里会显示作者；front-matter 写 author: liqz02 即可对应
 article:
   body:
+    # 文章底部只保留更新时间与标签；去掉分享按钮（会引入 QQ/微博等外部链接）
+    bottom_meta: [updated, tags]
     meta_library:
       author:
         name: liqz02
