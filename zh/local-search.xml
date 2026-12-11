@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<search>
+  
+  
+  
+  <entry>
+    <title>你好，世界</title>
+    <link href="/zh/2026/12/04/hello-world/"/>
+    <url>/zh/2026/12/04/hello-world/</url>
+    
+    <content type="html"><![CDATA[<p>欢迎来到我的站点。这个博客用 <a href="https://hexo.io/">Hexo</a> 生成，源码仓库一更新，GitHub Actions 就会自动构建并发布到 GitHub Pages。</p><p>站点是双语的：<strong>英文为默认语言</strong>，中文版放在 <code>/zh/</code> 路径下。任意页面右下角都有一个 <strong>EN &#x2F; 中文</strong> 切换按钮。</p><h2 id="写一篇新文章"><a href="#写一篇新文章" class="headerlink" title="写一篇新文章"></a>写一篇新文章</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">hexo new <span class="hljs-string">&quot;文章标题&quot;</span><br></code></pre></td></tr></table></figure><p>然后推送源码仓库：</p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">git add -A &amp;&amp; git commit -m <span class="hljs-string">&quot;post: 文章标题&quot;</span> &amp;&amp; git push<br></code></pre></td></tr></table></figure><p>一两分钟内自动构建上线，不需要手动部署。</p><h2 id="为文章加英文版"><a href="#为文章加英文版" class="headerlink" title="为文章加英文版"></a>为文章加英文版</h2><p>再建一个文件，让 front-matter 指向同一个 permalink，并写上 <code>lang: en</code>：</p><figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs yaml"><span class="hljs-meta">---</span><br><span class="hljs-attr">title:</span> <span class="hljs-string">Hello</span> <span class="hljs-string">World</span><br><span class="hljs-attr">date:</span> <span class="hljs-number">2026-12-04 10:00:00</span><br><span class="hljs-attr">lang:</span> <span class="hljs-string">en</span><br><span class="hljs-meta">---</span><br></code></pre></td></tr></table></figure><p>语言切换是按 URL 配对的，所以两个版本必须共用同一个 permalink。没写 <code>lang</code> 的文章会在两种语言下都显示。</p>]]></content>
+    
+    
+    
+  </entry>
+  
+  
+  
+  
+</search>
