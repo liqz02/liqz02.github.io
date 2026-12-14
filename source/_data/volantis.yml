@@ -70,6 +70,14 @@ article:
         avatar: /images/avatar.svg
         url: /
 
+# ============ 插件：关闭图片懒加载 ============
+# 主题的懒加载依赖 unpkg.com 上的 vanilla-lazyload；该 CDN 在国内经常不可达，
+# 脚本加载失败时 <img> 会一直停在 1x1 占位图（srcset 优先级高于 src），表现为"全文配图失效"。
+# 关掉后每张图直接用真实 src，不依赖任何外部脚本。
+plugins:
+  lazyload:
+    enable: false
+
 # ============ 页脚 ============
 site_footer:
   layout: [social, copyright]
