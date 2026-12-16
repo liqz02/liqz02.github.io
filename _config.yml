@@ -102,3 +102,7 @@ theme: volantis
 ## Docs: https://hexo.io/docs/one-command-deployment
 deploy:
   type: ''
+
+# Google Analytics 4（由 scripts/analytics.js 注入，留空则关闭）
+analytics:
+  ga4_id: ''
