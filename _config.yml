@@ -105,4 +105,5 @@ deploy:
 
 # Google Analytics 4（由 scripts/analytics.js 注入，留空则关闭）
 analytics:
+  gtm_id: 'GTM-M2JL7M3V'
   ga4_id: ''
