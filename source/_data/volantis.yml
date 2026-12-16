@@ -10,7 +10,7 @@ navbar:
   logo:
     img: ''
     icon: fa-solid fa-blog
-    title: liqz02
+    title: __SITE_TITLE__
   menu:
     - name: Blog
       icon: fa-solid fa-rss
@@ -35,7 +35,7 @@ cover:
     archive: true
     others: false
   background: /images/cover.jpg
-  title: liqz02
+  title: __SITE_TITLE__
   subtitle: ''
   search: Search posts
   features:
