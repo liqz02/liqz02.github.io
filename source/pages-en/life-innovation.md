@@ -10,11 +10,13 @@ This is a separate section, written apart from the sketching course.
 
 The sketching lessons are about drawing what you see accurately. This section solves one problem only: can the cheap waste around you — old newspaper, delivery boxes, toilet paper, a bottle of PVA glue — become something you can hang on a wall and show to someone. Most of the methods come from the craft shows we watched as kids; here they are taken apart again by material, step and failure point, with notes on which materials can be swapped for cheaper ones.
 
+First, a thank-you to Neil Buchanan: one red jumper, one bottle of PVA, one stack of old newspaper, and he turned an afternoon into a workshop. Every entry here follows his route — and stands as a nod to that show, and to everyone who kept the cardboard boxes.`
+
 Every entry covers: what the finished object is, which materials it takes, how many steps, how long it must dry, where it usually goes wrong, and a substitution list you can actually shop for.
 
 ## Articles in this section
 
-- [Make Your Name Stand Up: Newspaper, Glue and a Sheet of Cardboard](/2026/12/18/stand-up-nameplate/): a 40 cm 3D nameplate in two days. The original method is Neil Buchanan's — PVA glue plus newspaper became nearly anything in his hands, and this piece is a small tribute across the screen.
+- [Make Your Name Stand Up: Newspaper, Glue and a Sheet of Cardboard](/2026/12/18/stand-up-nameplate/): a 40 cm 3D nameplate in two days. The original method is Neil Buchanan's — PVA glue plus newspaper became nearly anything in his hands.
 
 ## How to use this section
 
