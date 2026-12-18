@@ -16,6 +16,11 @@ Every entry covers: what the finished object is, which materials it takes, how m
 
 ## Articles in this section
 
+- [A Two-Metre Picture on the Ground, Made of Old Clothes](/2026/12/19/floor-collage/): a 100-cell collage shot from above.
+- [Blacken the Paper, Then Draw with the Eraser](/2026/12/19/charcoal-negative/): a negative still life, two erasers as pencils.
+- [Rub a Fog out of Chalk on Black Paper](/2026/12/19/chalk-smoke/): one black sheet, four sticks, one afternoon.
+- [Build a House for Your Photo](/2026/12/19/cardboard-house-frame/): four parts, nine sealed edges, a day's work.
+- [Turn a Balloon into a Monster Pen Pot](/2026/12/19/balloon-pen-pot/): four layers of pulp over two evenings.
 - [Make Your Name Stand Up: Newspaper, Glue and a Sheet of Cardboard](/2026/12/18/stand-up-nameplate/): a 40 cm 3D nameplate in two days. The original method is Neil Buchanan's — PVA glue plus newspaper became nearly anything in his hands.
 
 ## How to use this section
