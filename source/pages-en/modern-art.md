@@ -1,0 +1,30 @@
+---
+title: "Modern Art: Turning Ideas into Pictures on a Computer"
+date: 2026-12-18 21:40:00
+lang: en
+permalink: modern-art/
+author: liqz02
+---
+
+This section collects everything about making art on a computer: tablets, brushes, layers, colour management, export and delivery. A keyboard and a drawing surface are the whole toolkit here.
+
+It is kept strictly apart from the other two sections: **[Traditional Art](/traditional-art/)** covers how the hand draws what the eye sees — paper, pencil, observation, judgement; **[Everyday Innovation](/life-innovation/)** covers whether the waste around you can become an object — material, glue, drying time; **this one covers how an idea becomes an image on a screen** — tools, settings, workflow. All three are handwork, but the computer adds one thing: every decision can be undone, duplicated and changed in bulk, so what you learn shifts from touch to judgement.
+
+## Where to begin
+
+Never touched a tablet: start with lesson one — see how a screen differs from paper, settle the hardware, then learn the three things that matter, brush, layer and selection. The same day, open a 1440-pixel canvas and draw one line; that beats reading five articles.
+
+Drawn with a mouse but never got it right: read the sections on pressure and layers, then follow the three-week practice path.
+
+## Articles in this section
+
+### Making art on a computer (starting out)
+- [A Screen Is Not Paper: Your First Lesson in Making Art on a Computer](/2026/12/18/digital-canvas-first-lesson/)
+
+## The other lines
+
+To train the eye and the hand, go to [Traditional Art](/traditional-art/) and start with the first lesson on lines; to put paper and glue to work, go to [Everyday Innovation](/life-innovation/). The three lines don't conflict and can run in parallel — just don't open all three in the same week.
+
+## How to use this section
+
+Each article solves one core problem, and the title names it. The usual mistake in digital work is learning software and learning to draw at the same time; mix the two and neither improves. The order here is to train touch (pressure, brushes) and structure (layers, canvas) separately, then combine them in one finished piece. After each article, open a fresh canvas the same day and practise that one thing only.

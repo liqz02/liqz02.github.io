@@ -27,6 +27,9 @@ navbar:
     - name: __LIFE_INNOVATION__
       icon: fa-solid fa-scissors
       url: life-innovation/
+    - name: __MODERN_ART__
+      icon: fa-solid fa-desktop
+      url: modern-art/
     - name: GitHub
       icon: fa-brands fa-github
       url: https://github.com/liqz02

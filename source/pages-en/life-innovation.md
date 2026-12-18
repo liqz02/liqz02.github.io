@@ -27,4 +27,4 @@ Every entry covers: what the finished object is, which materials it takes, how m
 
 Start with the smallest object: one letter, one pen pot, one photo frame. The barrier in craft is not dexterity; it is whether you are willing to build up enough material and then wait for it to dry. One object at a time, one new technique per object, and in two weeks you have a row of usable things.
 
-If you want to train your hand first, go back to the sketching line and start with [the first lesson on lines](/2026/12/07/sketch-basics-first-lesson/).
+If you want to train your hand first, go back to the sketching line and start with [the first lesson on lines](/2026/12/07/sketch-basics-first-lesson/). To make pictures on a computer instead, go to [Modern Art](/modern-art/).

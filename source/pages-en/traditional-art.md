@@ -66,7 +66,7 @@ Can draw a still life but not a likeness: enter the portrait line, read the over
 
 ## The other line
 
-If you'd rather make objects — old newspaper and cardboard into something usable — go to the [Everyday Innovation section](/life-innovation/). The two orders don't interfere; run them in parallel if you like.
+If you'd rather make objects — old newspaper and cardboard into something usable — go to the [Everyday Innovation section](/life-innovation/). To move the same drawing onto a screen, start with the [Modern Art section](/modern-art/). The orders don't interfere; run them in parallel if you like.
 
 ## How to use this section
 

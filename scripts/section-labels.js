@@ -4,13 +4,15 @@
  * 这里把占位符换成当前构建对应的标签：
  *   __TRADITIONAL_ART__ → _config.*.yml 的 traditional_art_label
  *   __LIFE_INNOVATION__ → _config.*.yml 的 life_innovation_label
- * 于是中文站显示「传统艺术 / 生活创新」，英文站显示 "Traditional Art / Everyday Innovation"。
+ *   __MODERN_ART__ → _config.*.yml 的 modern_art_label
+ * 于是中文站显示「传统艺术 / 生活创新 / 现代艺术」，英文站显示 "Traditional Art / Everyday Innovation / Modern Art"。
  */
 'use strict';
 
 var PAIRS = [
   { token: '__TRADITIONAL_ART__', key: 'traditional_art_label', fallback: 'Traditional Art' },
-  { token: '__LIFE_INNOVATION__', key: 'life_innovation_label', fallback: 'Everyday Innovation' }
+  { token: '__LIFE_INNOVATION__', key: 'life_innovation_label', fallback: 'Everyday Innovation' },
+  { token: '__MODERN_ART__', key: 'modern_art_label', fallback: 'Modern Art' }
 ];
 
 function escapeHtml(s) {
@@ -18,9 +20,8 @@ function escapeHtml(s) {
 }
 
 hexo.extend.filter.register('after_render:html', function (str) {
-  if (str.indexOf('__TRADITIONAL_ART__') === -1 && str.indexOf('__LIFE_INNOVATION__') === -1) {
-    return str;
-  }
+  var hit = PAIRS.some(function (pair) { return str.indexOf(pair.token) !== -1; });
+  if (!hit) return str;
 
   PAIRS.forEach(function (pair) {
     if (str.indexOf(pair.token) === -1) return;
