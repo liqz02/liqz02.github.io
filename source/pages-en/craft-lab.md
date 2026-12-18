@@ -1,0 +1,23 @@
+---
+title: "Trash to Treasure: Turning Household Waste Paper into Things You Can Use"
+date: 2026-12-18 23:30:00
+lang: en
+permalink: craft-lab/
+author: liqz02
+---
+
+This is a separate section, written apart from the sketching course.
+
+The sketching lessons are about drawing what you see accurately. This section solves one problem only: can the cheap waste around you — old newspaper, delivery boxes, toilet paper, a bottle of PVA glue — become something you can hang on a wall and show to someone. Most of the methods come from the craft shows we watched as kids; here they are taken apart again by material, step and failure point, with notes on which materials can be swapped for cheaper ones.
+
+Every entry covers: what the finished object is, which materials it takes, how many steps, how long it must dry, where it usually goes wrong, and a substitution list you can actually shop for.
+
+## Articles in this section
+
+- [Make Your Name Stand Up: Newspaper, Glue and a Sheet of Cardboard](/2026/12/18/stand-up-nameplate/): a 40 cm 3D nameplate in two days.
+
+## How to use this section
+
+Start with the smallest object: one letter, one pen pot, one photo frame. The barrier in craft is not dexterity; it is whether you are willing to build up enough material and then wait for it to dry. One object at a time, one new technique per object, and in two weeks you have a row of usable things.
+
+If you want to train your hand first, go back to the sketching line and start with [the first lesson on lines](/2026/12/07/sketch-basics-first-lesson/).
