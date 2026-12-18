@@ -1,8 +1,8 @@
 ---
-title: 变废为宝：把家里的废纸做成能用的东西
+title: 生活创新：把家里的废纸做成能用的东西
 date: 2026-12-18 23:30:00
 lang: zh-CN
-permalink: craft-lab/
+permalink: life-innovation/
 author: liqz02
 ---
 

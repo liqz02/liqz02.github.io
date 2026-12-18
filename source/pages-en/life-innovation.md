@@ -1,8 +1,8 @@
 ---
-title: "Trash to Treasure: Turning Household Waste Paper into Things You Can Use"
+title: "Everyday Innovation: Turning Household Waste Paper into Things You Can Use"
 date: 2026-12-18 23:30:00
 lang: en
-permalink: craft-lab/
+permalink: life-innovation/
 author: liqz02
 ---
 
