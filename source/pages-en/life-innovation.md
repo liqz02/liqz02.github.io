@@ -14,7 +14,7 @@ Every entry covers: what the finished object is, which materials it takes, how m
 
 ## Articles in this section
 
-- [Make Your Name Stand Up: Newspaper, Glue and a Sheet of Cardboard](/2026/12/18/stand-up-nameplate/): a 40 cm 3D nameplate in two days.
+- [Make Your Name Stand Up: Newspaper, Glue and a Sheet of Cardboard](/2026/12/18/stand-up-nameplate/): a 40 cm 3D nameplate in two days. The original method is Neil Buchanan's — PVA glue plus newspaper became nearly anything in his hands, and this piece is a small tribute across the screen.
 
 ## How to use this section
 
