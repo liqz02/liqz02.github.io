@@ -21,6 +21,15 @@ Drawn with a mouse but never got it right: read the sections on pressure and lay
 ### Making art on a computer (starting out)
 - [A Screen Is Not Paper: Your First Lesson in Making Art on a Computer](/2026/12/18/digital-canvas-first-lesson/)
 
+### Brushes and light
+- [Building a Brush from Zero: How Many Textures Three Sliders Can Make](/2026/12/18/brush-from-scratch/)
+- [Digital Light: Three Lighting Setups on One Line Drawing](/2026/12/18/digital-lighting-setups/)
+
+### Workflow and delivery
+- [From Rough to Finish: One Character, One Complete Workflow](/2026/12/18/rough-to-finish/)
+- [Three Grading Tools: What Curves, Levels and Saturation Each Actually Do](/2026/12/18/color-grading-three-tools/)
+- [Screen to Paper: Export, Print and the Colour in Between](/2026/12/18/screen-to-paper/)
+
 ## The other lines
 
 To train the eye and the hand, go to [Traditional Art](/traditional-art/) and start with the first lesson on lines; to put paper and glue to work, go to [Everyday Innovation](/life-innovation/). The three lines don't conflict and can run in parallel — just don't open all three in the same week.
