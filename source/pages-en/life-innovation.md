@@ -6,7 +6,7 @@ permalink: life-innovation/
 author: liqz02
 ---
 
-This is a separate section, written apart from the sketching course.
+This is a separate section, written apart from the sketching lessons in the [Traditional Art section](/traditional-art/).
 
 The sketching lessons are about drawing what you see accurately. This section solves one problem only: can the cheap waste around you — old newspaper, delivery boxes, toilet paper, a bottle of PVA glue — become something you can hang on a wall and show to someone. Most of the methods come from the craft shows we watched as kids; here they are taken apart again by material, step and failure point, with notes on which materials can be swapped for cheaper ones.
 

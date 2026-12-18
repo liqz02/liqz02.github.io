@@ -21,6 +21,9 @@ navbar:
     - name: Tags
       icon: fa-solid fa-tags
       url: tags/
+    - name: __TRADITIONAL_ART__
+      icon: fa-solid fa-pen-nib
+      url: traditional-art/
     - name: __LIFE_INNOVATION__
       icon: fa-solid fa-scissors
       url: life-innovation/
