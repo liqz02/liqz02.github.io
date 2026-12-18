@@ -12,13 +12,13 @@ navbar:
     icon: fa-solid fa-blog
     title: __SITE_TITLE__
   menu:
-    - name: Blog
+    - name: __NAV_BLOG__
       icon: fa-solid fa-rss
       url: /
-    - name: Archives
+    - name: __NAV_ARCHIVES__
       icon: fa-solid fa-archive
       url: archives/
-    - name: Tags
+    - name: __NAV_TAGS__
       icon: fa-solid fa-tags
       url: tags/
     - name: __TRADITIONAL_ART__
@@ -33,7 +33,7 @@ navbar:
     - name: GitHub
       icon: fa-brands fa-github
       url: https://github.com/liqz02
-  search: Search
+  search: __NAV_SEARCH__
 
 # ============ 首页封面 ============
 cover:
@@ -46,15 +46,15 @@ cover:
   background: /images/cover.jpg
   title: __SITE_TITLE__
   subtitle: ''
-  search: Search posts
+  search: __COVER_SEARCH__
   features:
-    - name: Blog
+    - name: __COVER_BLOG__
       icon: fa-solid fa-newspaper
       url: /archives/
-    - name: Tags
+    - name: __COVER_TAGS__
       icon: fa-solid fa-tags
       url: /tags/
-    - name: Source
+    - name: __COVER_SOURCE__
       icon: fa-brands fa-github
       url: https://github.com/liqz02/liqz02.github.io
 
@@ -78,6 +78,19 @@ article:
         name: liqz02
         avatar: /images/avatar.svg
         url: /
+      date:
+        title: __META_DATE__
+      updated:
+        title: __META_UPDATED__
+
+# ============ 列表页标题（标签 / 分类）按语言替换 ============
+site_tree:
+  tag:
+    data:
+      title: __TAG_PAGE_TITLE__
+  category:
+    data:
+      title: __CAT_PAGE_TITLE__
 
 # ============ 插件：关闭图片懒加载 ============
 # 主题的懒加载依赖 unpkg.com 上的 vanilla-lazyload；该 CDN 在国内经常不可达，

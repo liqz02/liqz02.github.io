@@ -3,10 +3,27 @@ blogger:
   avatar: ''
   url: ''
   title: liqz02
-  subtitle: 记录与整理
+  subtitle: '[[W_BLOGGER_SUB]]'
   jinrishici: false
   social:
     - icon: fa-brands fa-github
       url: https://github.com/liqz02
     - icon: fa-solid fa-envelope
       url: mailto:2799107054@qq.com
+
+# 以下标题按构建语言由 scripts/section-labels.js 替换为中/英文
+tagcloud:
+  header:
+    title: __W_TAGCLOUD__
+category:
+  header:
+    title: __W_CATEGORY__
+recent:
+  header:
+    title: __W_RECENT__
+lastupdate:
+  header:
+    title: __W_RECENT__
+toc:
+  header:
+    title: __W_TOC__

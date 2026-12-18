@@ -1,18 +1,42 @@
-/* 导航文字按语言替换（专区名称）
+/* 导航 / 侧栏文案按语言替换（专区名称 + 通用 UI 词）
  *
- * 主题的 navbar.menu 只有一份配置，中英文构建共用；
- * 这里把占位符换成当前构建对应的标签：
- *   __TRADITIONAL_ART__ → _config.*.yml 的 traditional_art_label
- *   __LIFE_INNOVATION__ → _config.*.yml 的 life_innovation_label
- *   __MODERN_ART__ → _config.*.yml 的 modern_art_label
- * 于是中文站显示「传统艺术 / 生活创新 / 现代艺术」，英文站显示 "Traditional Art / Everyday Innovation / Modern Art"。
+ * 主题的 navbar.menu、cover.features、widgets 只有一份配置，中英文构建共用；
+ * 这里把占位符换成当前构建对应的文案，于是：
+ *   中文站显示「博客 / 归档 / 标签 / 热门标签 / 最近更新 …」
+ *   英文站显示 "Blog / Archives / Tags / Popular Tags / Recent …"
+ *
+ * 专区名称（传统艺术 / 生活创新 / 现代艺术）仍走 _config.*.yml 的
+ * traditional_art_label 等配置键，便于在配置层覆盖；
+ * 通用 UI 词内置双语表，按 hexo.config.language 是否为 zh 取值。
  */
 'use strict';
 
-var PAIRS = [
+// 专区名：值来自配置键，缺失时用 fallback（英文）
+var SECTION_PAIRS = [
   { token: '__TRADITIONAL_ART__', key: 'traditional_art_label', fallback: 'Traditional Art' },
   { token: '__LIFE_INNOVATION__', key: 'life_innovation_label', fallback: 'Everyday Innovation' },
   { token: '__MODERN_ART__', key: 'modern_art_label', fallback: 'Modern Art' }
+];
+
+// 通用 UI 词：内置中英双语，按当前构建语言选取
+var UI_PAIRS = [
+  { token: '__NAV_BLOG__', en: 'Blog', zh: '博客' },
+  { token: '__NAV_ARCHIVES__', en: 'Archives', zh: '归档' },
+  { token: '__NAV_TAGS__', en: 'Tags', zh: '标签' },
+  { token: '__NAV_SEARCH__', en: 'Search', zh: '搜索' },
+  { token: '__COVER_BLOG__', en: 'Blog', zh: '博客' },
+  { token: '__COVER_TAGS__', en: 'Tags', zh: '标签' },
+  { token: '__COVER_SOURCE__', en: 'Source', zh: '源码' },
+  { token: '__COVER_SEARCH__', en: 'Search posts', zh: '搜索文章' },
+  { token: '__W_TAGCLOUD__', en: 'Popular Tags', zh: '热门标签' },
+  { token: '__W_CATEGORY__', en: 'Categories', zh: '文章分类' },
+  { token: '__W_RECENT__', en: 'Recent', zh: '最近更新' },
+  { token: '__W_TOC__', en: 'On This Page', zh: '本文目录' },
+  { token: '[[W_BLOGGER_SUB]]', en: 'Notes & archives', zh: '记录与整理' },
+  { token: '__META_DATE__', en: 'Posted on:', zh: '发布于：' },
+  { token: '__META_UPDATED__', en: 'Updated at:', zh: '更新于：' },
+  { token: '__TAG_PAGE_TITLE__', en: 'All Tags', zh: '所有标签' },
+  { token: '__CAT_PAGE_TITLE__', en: 'All Categories', zh: '所有分类' }
 ];
 
 function escapeHtml(s) {
@@ -20,13 +44,18 @@ function escapeHtml(s) {
 }
 
 hexo.extend.filter.register('after_render:html', function (str) {
-  var hit = PAIRS.some(function (pair) { return str.indexOf(pair.token) !== -1; });
-  if (!hit) return str;
+  var zhBuild = /^zh/i.test(String((hexo.config && hexo.config.language) || ''));
 
-  PAIRS.forEach(function (pair) {
+  SECTION_PAIRS.forEach(function (pair) {
     if (str.indexOf(pair.token) === -1) return;
     var label = String((hexo.config && hexo.config[pair.key]) || '').trim();
     if (!label) label = pair.fallback;
+    str = str.split(pair.token).join(escapeHtml(label));
+  });
+
+  UI_PAIRS.forEach(function (pair) {
+    if (str.indexOf(pair.token) === -1) return;
+    var label = zhBuild ? pair.zh : pair.en;
     str = str.split(pair.token).join(escapeHtml(label));
   });
 
