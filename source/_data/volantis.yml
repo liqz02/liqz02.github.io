@@ -21,6 +21,9 @@ navbar:
     - name: __NAV_TAGS__
       icon: fa-solid fa-tags
       url: tags/
+    - name: __NAV_DRAW__
+      icon: fa-solid fa-paintbrush
+      url: paint/
     - name: __TRADITIONAL_ART__
       icon: fa-solid fa-pen-nib
       url: traditional-art/
@@ -54,6 +57,9 @@ cover:
     - name: __COVER_TAGS__
       icon: fa-solid fa-tags
       url: /tags/
+    - name: __COVER_DRAW__
+      icon: fa-solid fa-paintbrush
+      url: /paint/
     - name: __COVER_SOURCE__
       icon: fa-brands fa-github
       url: https://github.com/liqz02/liqz02.github.io

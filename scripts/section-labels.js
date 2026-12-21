@@ -23,9 +23,11 @@ var UI_PAIRS = [
   { token: '__NAV_BLOG__', en: 'Blog', zh: '博客' },
   { token: '__NAV_ARCHIVES__', en: 'Archives', zh: '归档' },
   { token: '__NAV_TAGS__', en: 'Tags', zh: '标签' },
+  { token: '__NAV_DRAW__', en: 'Draw', zh: '作画' },
   { token: '__NAV_SEARCH__', en: 'Search', zh: '搜索' },
   { token: '__COVER_BLOG__', en: 'Blog', zh: '博客' },
   { token: '__COVER_TAGS__', en: 'Tags', zh: '标签' },
+  { token: '__COVER_DRAW__', en: 'Draw', zh: '作画' },
   { token: '__COVER_SOURCE__', en: 'Source', zh: '源码' },
   { token: '__COVER_SEARCH__', en: 'Search posts', zh: '搜索文章' },
   { token: '__W_TAGCLOUD__', en: 'Popular Tags', zh: '热门标签' },
@@ -58,6 +60,11 @@ hexo.extend.filter.register('after_render:html', function (str) {
     var label = zhBuild ? pair.zh : pair.en;
     str = str.split(pair.token).join(escapeHtml(label));
   });
+
+  // 站内静态资源前缀：英文站是 /，中文站是 /zh/，画布页引用 CSS/JS 时用这个占位符
+  if (str.indexOf('__ASSET_ROOT__') !== -1) {
+    str = str.split('__ASSET_ROOT__').join(String((hexo.config && hexo.config.root) || '/'));
+  }
 
   return str;
 }, 20);
