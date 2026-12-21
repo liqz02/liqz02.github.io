@@ -48,6 +48,7 @@ Can draw a still life but not a likeness: enter the portrait line, read the over
 - [Two-Point Perspective: Drawing a Room Correctly](/2026/12/21/two-point-perspective/)
 - [Street Sketching: Separating the Three Pavement Layers](/2026/12/21/street-scene/)
 - [A Corner of a Room: Wall Corner, Table Edge and Floor in Three Lines](/2026/12/21/interior-corner/)
+- [Metal and Drapery: Two Extremes of Texture, Side by Side](/2026/12/21/metal-fabric/)
 
 ### Hands and Light (five lessons)
 - [Hands and Expression: A Gesture Rewrites a Face](/2026/12/17/hand-and-expression/)
