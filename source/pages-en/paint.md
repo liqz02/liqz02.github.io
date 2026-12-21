@@ -28,6 +28,7 @@ Ten minutes, three tools, one shape. That is a complete practice loop.
 ## When you want more
 
 - **Layers.** Structure on one layer, tone on another. Turn the tone layer off with the eye and the drawing is still there — the safety net that makes experiments cheap.
+- **Tablets.** Plug a drawing tablet in and start drawing: pen pressure drives brush size, and the live meter in the *Tablet* card shows exactly what the browser is reading. Flip the switch to keep a constant width instead.
 - **Fill and eyedropper.** Close a line, then flood the inside with the bucket; pick any colour already on the canvas with the eyedropper.
 - **Keyboard.** `[` `]` brush size, `B` pencil, `E` eraser, `K` marker, `F` fill, `I` eyedropper, `Ctrl/Cmd+Z` undo, `Ctrl/Cmd+S` save.
 - **Focus mode.** The expand button gives the canvas the whole window when you want to work without the article around it.

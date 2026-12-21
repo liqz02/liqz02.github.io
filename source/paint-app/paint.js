@@ -24,6 +24,13 @@
         brush: '画笔', color: '颜色', layers: '图层', paper: '纸张',
         size: '尺寸', opacity: '浓度', add: '新增', merge: '合并', clear: '清空',
         layer: '图层', white: '白纸', cream: '米黄', none: '透明',
+        device: '数位板', pressure: '压感', pressureNote: '按压力度控制笔号',
+        devNone: '未检测到。插上数位板后直接落笔即可，浏览器不需要额外授权。',
+        devMouse: '当前是鼠标或触控板，没有压力数据，笔号按设定值走。',
+        devTouch: '当前是触屏：可以手指画，但没有压感。',
+        devPen: '已连接压感笔，压力实时显示在上方。',
+        penFirst: '已识别数位板，压感生效',
+        penOff: '压感已关闭',
         hint: '拖动即可作画 · [ ] 调笔号 · Ctrl+Z 撤销',
         saved: '已导出 PNG',
         restored: '已恢复上次没画完的作品',
@@ -45,6 +52,13 @@
         brush: 'Brush', color: 'Color', layers: 'Layers', paper: 'Paper',
         size: 'Size', opacity: 'Strength', add: 'Add', merge: 'Merge', clear: 'Clear',
         layer: 'Layer', white: 'White', cream: 'Cream', none: 'Clear',
+        device: 'Tablet', pressure: 'Pressure', pressureNote: 'Pressure drives size',
+        devNone: 'Not detected. Plug in a tablet and just draw — no browser permission needed.',
+        devMouse: 'Mouse or trackpad: no pressure data, the brush uses your size setting.',
+        devTouch: 'Touch screen: fingers work, but there is no pressure.',
+        devPen: 'Pen connected, live pressure is shown above.',
+        penFirst: 'Tablet recognised — pressure is active',
+        penOff: 'Pressure turned off',
         hint: 'Drag to draw · [ ] brush size · Ctrl+Z undo',
         saved: 'PNG exported',
         restored: 'Restored your unfinished drawing',
@@ -96,7 +110,9 @@
     '#2f4f6f', '#3f3a63', '#7a4b6b', '#5b5650', '#a8a29e', '#d9d2c2'
   ];
 
-  var state = { tool: 'pencil', color: '#23201b', size: 8, opacity: 100, paper: 'white' };
+  var state = { tool: 'pencil', color: '#23201b', size: 8, opacity: 100, paper: 'white', pressure: true };
+  var device = 'none'; // none | mouse | touch | pen
+  var penSeen = false;
   var layers = [];
   var active = 0;
   var undoStack = [];
@@ -128,6 +144,13 @@
     '<button type="button" data-paper="cream">' + T.cream + '</button>' +
     '<button type="button" data-paper="none">' + T.none + '</button>' +
     '</div></div>' +
+    '<div class="dp-card"><h4>' + T.device + '</h4>' +
+    '<div class="dp-row dp-switch-row"><span>' + T.pressure + '</span>' +
+    '<label class="dp-switch"><input type="checkbox" id="dp-pressure" checked aria-label="' + T.pressure + '"><i></i></label>' +
+    '<span class="dp-switch-note">' + T.pressureNote + '</span></div>' +
+    '<div class="dp-meter" id="dp-meter"><div class="dp-meter-fill" id="dp-meter-fill"></div></div>' +
+    '<div class="dp-device" id="dp-device">' + T.devNone + '</div>' +
+    '</div>' +
     '<div class="dp-card"><h4>' + T.color + '</h4>' +
     '<div class="dp-color"><input type="color" id="dp-color" value="#23201b" aria-label="' + T.color + '">' +
     '<span id="dp-color-hex">#23201b</span></div>' +
@@ -153,6 +176,10 @@
   var colorInput = host.querySelector('#dp-color');
   var colorHex = host.querySelector('#dp-color-hex');
   var swatchBox = host.querySelector('#dp-swatches');
+  var meterEl = host.querySelector('#dp-meter');
+  var meterFill = host.querySelector('#dp-meter-fill');
+  var deviceEl = host.querySelector('#dp-device');
+  var pressureInput = host.querySelector('#dp-pressure');
 
   /* ---------------- 画布 ---------------- */
   var view = host.querySelector('#dp-canvas');
@@ -302,6 +329,7 @@
   function radiusFor(p) {
     var g = (drawing ? BRUSH[drawing.tool] : BRUSH[state.tool]).growth || 1;
     var base = (state.size / 2) * g;
+    if (!state.pressure) return Math.max(0.55, base);
     return Math.max(0.55, base * (0.45 + 0.95 * (p || 0.5)));
   }
 
@@ -361,6 +389,44 @@
       var t = i / n;
       paintStamp(from.x + dx * t, from.y + dy * t, pFrom + (pTo - pFrom) * t);
     }
+  }
+
+  /* ---------------- 输入设备识别 / 压感 ---------------- */
+function trackInput(e) {
+    var type = e.pointerType || 'mouse';
+    var next = type === 'pen' ? 'pen' : type === 'touch' ? 'touch' : 'mouse';
+
+    if (next === 'pen' && !penSeen) {
+      penSeen = true;
+      status(T.penFirst);
+    }
+    if (next !== device) {
+      device = next;
+      refreshDevice();
+    }
+    updateMeter(state.pressure && device === 'pen' ? e.pressure || 0 : 0);
+  }
+
+  function updateMeter(v) {
+    if (!meterFill) return;
+    var pct = Math.max(0, Math.min(1, v)) * 100;
+    meterFill.style.width = pct.toFixed(1) + '%';
+    meterEl.classList.toggle('is-off', !state.pressure);
+  }
+
+  function refreshDevice() {
+    if (!deviceEl) return;
+    var text =
+      device === 'pen' ? T.devPen : device === 'touch' ? T.devTouch : device === 'mouse' ? T.devMouse : T.devNone;
+    deviceEl.innerHTML = device === 'pen' ? '<strong>' + text + '</strong>' : text;
+  }
+
+  if (pressureInput) {
+    pressureInput.addEventListener('change', function () {
+      state.pressure = pressureInput.checked;
+      updateMeter(0);
+      status(state.pressure ? T.penFirst : T.penOff);
+    });
   }
 
   /* ---------------- 指针事件 ---------------- */
@@ -788,6 +854,7 @@
   view.addEventListener('pointerdown', function (e) {
     if (e.button !== undefined && e.button !== 0) return;
     e.preventDefault();
+    trackInput(e);
     if (!hintEl.classList.contains('is-show')) {
       // 提示只在第一次落笔时露一下，随后自动收走，免得挡住画面
       hintEl.classList.add('is-show');
@@ -799,6 +866,7 @@
   });
 
   view.addEventListener('pointermove', function (e) {
+    trackInput(e);
     updateRing(e);
     if (!drawing) return;
     // 合并事件队列里丢掉的历史点，避免快速滑动出现直线
@@ -875,5 +943,7 @@
   view.style.background = PAPER.white.css;
   composite();
   refreshLayers();
+  refreshDevice();
+  updateMeter(0);
   restore();
 })();
