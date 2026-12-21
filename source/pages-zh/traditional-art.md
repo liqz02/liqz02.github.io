@@ -45,6 +45,7 @@ author: liqz02
 - [双人与群像：两个人的画，画的是关系](/2026/12/16/two-figures-and-groups/)
 - [场景与环境：给人物一个站得住的地方](/2026/12/17/setting-and-space/)
 - [构图进阶：一条视平线决定整张画的高低](/2026/12/18/composition-eye-level/)
+- [两点透视：把一间屋子画对](/2026/12/21/two-point-perspective/)
 
 ### 手与光（五课）
 - [手与表情：一个动作改写一张脸](/2026/12/17/hand-and-expression/)
