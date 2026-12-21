@@ -5,6 +5,7 @@ lang: en
 author: liqz02
 tags:
   - Sketching
+  - Life Drawing
   - Interiors
   - Perspective
 ---

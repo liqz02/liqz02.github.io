@@ -5,7 +5,7 @@ lang: zh-CN
 author: liqz02
 ---
 
-欢迎来到我的站点。这个博客用 [Hexo](https://hexo.io/) 生成，源码仓库一更新，GitHub Actions 就会自动构建并发布到 GitHub Pages。
+欢迎来到我的站点。这个博客用 Hexo 生成，源码仓库一更新，GitHub Actions 就会自动构建并发布到 GitHub Pages。
 
 站点是双语的：**英文为默认语言**，中文版放在 `/zh/` 路径下。任意页面右下角都有一个 **EN / 中文** 切换按钮。
 

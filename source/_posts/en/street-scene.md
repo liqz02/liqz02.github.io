@@ -5,7 +5,7 @@ lang: en
 author: liqz02
 tags:
   - Sketching
-  - Urban Sketching
+  - Life Drawing
   - Streets
   - Perspective
 ---

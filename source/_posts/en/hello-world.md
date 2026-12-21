@@ -5,7 +5,7 @@ lang: en
 author: liqz02
 ---
 
-Welcome to my site. This blog runs on [Hexo](https://hexo.io/) and is deployed to GitHub Pages automatically whenever the source repository is updated.
+Welcome to my site. This blog runs on Hexo and is deployed to GitHub Pages automatically whenever the source repository is updated.
 
 The site is bilingual: **English is the default**, and a Chinese version lives under `/zh/`. Use the small **EN / 中文** switch at the bottom-right corner of any page.
 

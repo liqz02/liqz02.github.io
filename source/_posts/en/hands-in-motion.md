@@ -7,7 +7,7 @@ tags:
   - Sketching
   - Hands
   - Life Drawing
-  - Movement
+  - Gesture
 ---
 
 With a seated model the hands stay still; the moment they move, hands become the easiest thing to ruin — fingers smeared into a knot, or splayed out like a fan. Most people blame unlearned anatomy. In fact the drawing has been made **at the end of the movement**.

@@ -17,6 +17,97 @@ function isZh(lang) {
   return /^zh/i.test(String(lang || ''));
 }
 
+/* ---------- 标签页的语言互跳 ----------
+ * 标签名本身是要翻译的（Sketching / 素描），slug 也随之不同，
+ * 所以 /tags/Portrait/ 不能简单加 /zh 前缀，否则 404。
+ * 这里按「中英文章成对、标签顺序一致」推导出标签 slug 对照表，
+ * 让标签页切换到对方语言的同一个标签；找不到对照时退回标签索引页。
+ */
+var fs = require('fs');
+var pathUtil = require('path');
+var slugize = require('hexo-util').slugize;
+
+var tagMapCache = null;
+
+function readTagsFromFile(file) {
+  var text;
+  try {
+    text = fs.readFileSync(file, 'utf8');
+  } catch (e) {
+    return [];
+  }
+  var fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+  if (!fm) return [];
+  var tags = [];
+  var collecting = false;
+  fm[1].split(/\r?\n/).forEach(function (line) {
+    if (/^tags:\s*$/.test(line)) {
+      collecting = true;
+      return;
+    }
+    if (collecting) {
+      var m = /^\s+-\s*(.+?)\s*$/.exec(line);
+      if (m) {
+        tags.push(m[1].replace(/^["']|["']$/g, ''));
+      } else if (/^[A-Za-z_]+:/.test(line)) {
+        collecting = false;
+      }
+    }
+  });
+  return tags;
+}
+
+function buildTagMap() {
+  if (tagMapCache) return tagMapCache;
+
+  var map = { en2zh: {}, zh2en: {} };
+  var dirEn = pathUtil.join(hexo.source_dir, '_posts', 'en');
+  var dirZh = pathUtil.join(hexo.source_dir, '_posts', 'zh');
+  var files = [];
+
+  try {
+    files = fs.readdirSync(dirEn).filter(function (f) { return /\.md$/i.test(f); });
+  } catch (e) {
+    files = [];
+  }
+
+  files.forEach(function (f) {
+    var zhFile = pathUtil.join(dirZh, f);
+    if (!fs.existsSync(zhFile)) return;
+
+    var enTags = readTagsFromFile(pathUtil.join(dirEn, f));
+    var zhTags = readTagsFromFile(zhFile);
+    if (!enTags.length || enTags.length !== zhTags.length) return;
+
+    for (var i = 0; i < enTags.length; i++) {
+      var enSlug = slugize(enTags[i], { transform: hexo.config.filename_case });
+      var zhSlug = slugize(zhTags[i], { transform: hexo.config.filename_case });
+      // 同一标签在不同文章里译法不一致时不做映射，避免互相覆盖
+      if (map.en2zh[enSlug] && map.en2zh[enSlug] !== zhSlug) map.en2zh[enSlug] = null;
+      else if (map.en2zh[enSlug] !== null) map.en2zh[enSlug] = zhSlug;
+
+      if (map.zh2en[zhSlug] && map.zh2en[zhSlug] !== enSlug) map.zh2en[zhSlug] = null;
+      else if (map.zh2en[zhSlug] !== null) map.zh2en[zhSlug] = enSlug;
+    }
+  });
+
+  tagMapCache = map;
+  return map;
+}
+
+// 返回标签页对应的另一种语言的路径（如 'tags/Life-Drawing/'），无对照则返回标签索引
+function tagSuffixFor(path, zhBuild) {
+  var m = /^tags\/(.+?)\/(?:page\/\d+\/)?index\.html$/.exec(path);
+  if (!m) return null;
+
+  var slug = m[1];
+  var map = buildTagMap();
+  var pair = zhBuild ? map.zh2en[slug] : map.en2zh[slug];
+
+  // 返回未编码的 slug，交给下面统一编码，避免 % 被二次转义
+  return pair ? 'tags/' + pair + '/' : 'tags/';
+}
+
 hexo.extend.filter.register('after_render:html', function (str, data) {
   var path = (data && data.path) || '';
   if (!/\.html$/i.test(path)) return str;
@@ -31,12 +122,28 @@ hexo.extend.filter.register('after_render:html', function (str, data) {
   if (/\.html$/i.test(rel)) rel = ''; // 404 之类的独立页，退回首页
   var suffix = rel ? (rel.slice(-1) === '/' ? rel : rel + '/') : '';
 
+  // 标签页：两边 slug 不同，按对照表跳到对方语言的同一个标签
+  var tagSuffix = tagSuffixFor(path, zhBuild);
+  var enSuffix = suffix;
+  var zhSuffix = suffix;
+  if (tagSuffix !== null) {
+    if (zhBuild) {
+      enSuffix = tagSuffix;
+      zhSuffix = suffix;
+    } else {
+      zhSuffix = tagSuffix;
+      enSuffix = suffix;
+    }
+  }
+
   // 站内切换一律用相对路径：换域名（github.io → 自定义域名）时不会指错地方
-  var enTarget = '/' + suffix;
-  var zhTarget = '/zh/' + suffix;
-  var enAbs = enUrl + '/' + suffix;
-  var zhAbs = zhUrl + '/' + suffix;
-  var cur = zhBuild ? zhAbs : enAbs;
+  // 中文标签 slug 含非 ASCII 字符，统一做一次百分号编码，href / canonical / hreflang 都合法
+  var enPath = encodeURI(enSuffix);
+  var zhPath = encodeURI(zhSuffix);
+  var enTarget = '/' + enPath;
+  var zhTarget = '/zh/' + zhPath;
+  var enAbs = enUrl + '/' + enPath;
+  var zhAbs = zhUrl + '/' + zhPath;
 
   var pill =
     '<div class="' +
@@ -80,9 +187,32 @@ hexo.extend.filter.register('after_render:html', function (str, data) {
   var head =
     '<link rel="alternate" hreflang="en" href="' + enAbs + '">' +
     '<link rel="alternate" hreflang="zh-CN" href="' + zhAbs + '">' +
-    '<link rel="alternate" hreflang="x-default" href="' + enAbs + '">' +
-    '<link rel="canonical" href="' + cur + '">';
+    '<link rel="alternate" hreflang="x-default" href="' + enAbs + '">';
+  // canonical 由主题的 autoCanonical 输出（下方覆盖实现，负责百分号编码），这里不再重复注入
   out = /<\/head>/i.test(out) ? out.replace(/<\/head>/i, head + '</head>') : out;
+
+  // canonical / og:url 里的中文标签 slug 统一转成百分号编码
+  out = out.replace(/(<link rel="canonical" href=")([^"]*)(")/gi, function (m, a, u, b) {
+    return a + encodeNonAscii(u) + b;
+  });
+  out = out.replace(/(<meta property="og:url" content=")([^"]*)(")/gi, function (m, a, u, b) {
+    return a + encodeNonAscii(u).replace(/index\.html$/i, '') + b;
+  });
+
+  // 404 是任意错误路径的兜底页，主题的 canonical 会指向不存在的 /404，直接去掉
+  if (/(^|\/)404\.html$/i.test(path)) {
+    out = out.replace(/<link rel="canonical"[^>]*>\s*/i, '');
+  }
 
   return /<\/body>/i.test(out) ? out.replace(/<\/body>/i, pill + '</body>') : out + pill;
 });
+
+/* 收尾：canonical 由主题的 autoCanonical 输出，中文标签页路径含非 ASCII 字符，
+ * 原实现直接把中文拼进 href。这里把 href 里的非 ASCII 字符编码成 %XX，
+ * 既不改动 canonical 的唯一性，也不依赖 helper 的注册顺序。
+ */
+function encodeNonAscii(s) {
+  return s.replace(/[^\x00-\x7F]/g, function (ch) {
+    return encodeURIComponent(ch);
+  });
+}
