@@ -47,6 +47,7 @@ author: liqz02
 - [构图进阶：一条视平线决定整张画的高低](/2026/12/18/composition-eye-level/)
 - [两点透视：把一间屋子画对](/2026/12/21/two-point-perspective/)
 - [街道速写：三个人行道层次怎么分](/2026/12/21/street-scene/)
+- [室内一角：墙角、桌沿与地面三线定位](/2026/12/21/interior-corner/)
 
 ### 手与光（五课）
 - [手与表情：一个动作改写一张脸](/2026/12/17/hand-and-expression/)
