@@ -31,7 +31,7 @@ Ten minutes, three tools, one shape. That is a complete practice loop.
 - **Tablets.** Plug a drawing tablet in and start drawing: pen pressure drives brush size, and the live meter in the *Tablet* card shows exactly what the browser is reading. Flip the switch to keep a constant width instead.
 - **Fill and eyedropper.** Close a line, then flood the inside with the bucket; pick any colour already on the canvas with the eyedropper.
 - **Keyboard.** `[` `]` brush size, `B` pencil, `E` eraser, `K` marker, `F` fill, `I` eyedropper, `Ctrl/Cmd+Z` undo, `Ctrl/Cmd+S` save.
-- **Focus mode.** The expand button gives the canvas the whole window when you want to work without the article around it.
+- **Float the canvas.** Click the expand button on the rail (or press `Alt+F`): the canvas lifts above the page, the article behind blurs out, and the workspace sizes itself to the window so the whole thing stays visible at 90–100% browser zoom, with no scrolling. `Esc`, the same button, or a click on the blurred backdrop puts it back.
 
 ## If you later want a full application
 

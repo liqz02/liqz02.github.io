@@ -19,8 +19,10 @@
     ? {
         pencil: '铅笔', ink: '墨线', marker: '马克笔', airbrush: '喷枪',
         watercolor: '水彩', eraser: '橡皮', fill: '填充', picker: '吸管',
-        undo: '撤销', redo: '重做', save: '保存 PNG', focus: '专注模式',
+        undo: '撤销', redo: '重做', save: '保存 PNG', focus: '浮动画布 (Alt+F)',
         newDoc: '重新开始', hide: '隐藏这一层', show: '显示这一层',
+        focusOn: '画布已浮在页面上，Esc 退回正文',
+        focusOff: '已回到页面',
         brush: '画笔', color: '颜色', layers: '图层', paper: '纸张',
         size: '尺寸', opacity: '浓度', add: '新增', merge: '合并', clear: '清空',
         layer: '图层', white: '白纸', cream: '米黄', none: '透明',
@@ -47,8 +49,10 @@
     : {
         pencil: 'Pencil', ink: 'Ink', marker: 'Marker', airbrush: 'Airbrush',
         watercolor: 'Watercolor', eraser: 'Eraser', fill: 'Fill', picker: 'Eyedropper',
-        undo: 'Undo', redo: 'Redo', save: 'Save PNG', focus: 'Focus mode',
+        undo: 'Undo', redo: 'Redo', save: 'Save PNG', focus: 'Float canvas (Alt+F)',
         newDoc: 'Start over', hide: 'Hide this layer', show: 'Show this layer',
+        focusOn: 'Canvas floated above the page — Esc to go back',
+        focusOff: 'Back to the page',
         brush: 'Brush', color: 'Color', layers: 'Layers', paper: 'Paper',
         size: 'Size', opacity: 'Strength', add: 'Add', merge: 'Merge', clear: 'Clear',
         layer: 'Layer', white: 'White', cream: 'Cream', none: 'Clear',
@@ -121,6 +125,10 @@
   var rafId = 0;
   var saveTimer = 0;
   var statusTimer = 0;
+  var floating = false;
+  var homeParent = host.parentNode;
+  var homeNext = host.nextSibling;
+  var restoreToken = 0; // 自动恢复还没落地时用户就动手了，就丢掉这次恢复
 
   /* ---------------- 界面骨架 ---------------- */
   host.classList.add('dp-ready');
@@ -439,6 +447,7 @@ function trackInput(e) {
     if (tool === 'picker') return pick(e);
     if (tool === 'fill') return fill(e);
 
+    restoreToken++;
     pushUndo(layer);
     strokeCtx.setTransform(1, 0, 0, 1, 0, 0);
     strokeCtx.globalCompositeOperation = 'source-over';
@@ -596,6 +605,7 @@ function trackInput(e) {
 
   function resetAll() {
     if (!window.confirm(T.confirmNew)) return;
+    restoreToken++;
     layers.length = 0;
     undoStack.length = 0;
     redoStack.length = 0;
@@ -657,8 +667,10 @@ function trackInput(e) {
       return;
     }
     if (!data || !data.png) return;
+    var token = restoreToken;
     var img = new Image();
     img.onload = function () {
+      if (token !== restoreToken) return; // 期间用户已经重新开始或落笔，放弃这次恢复
       activeLayer().ctx.drawImage(img, 0, 0, W, H);
       requestComposite();
       refreshLayers();
@@ -710,9 +722,7 @@ function trackInput(e) {
   saveBtn.addEventListener('click', exportPNG);
   var focusBtn = iconBtn('fa-solid fa-expand', T.focus);
   focusBtn.addEventListener('click', function () {
-    var on = host.classList.toggle('dp-focus');
-    focusBtn.classList.toggle('is-on', on);
-    focusBtn.innerHTML = '<i class="fa-solid ' + (on ? 'fa-compress' : 'fa-expand') + '"></i>';
+    setFloat(!floating);
   });
   var newBtn = iconBtn('fa-solid fa-file-circle-plus', T.newDoc, 'dp-danger');
   newBtn.addEventListener('click', resetAll);
@@ -720,6 +730,47 @@ function trackInput(e) {
   [undoBtn, redoBtn, saveBtn, focusBtn, newBtn].forEach(function (b) {
     rail.appendChild(b);
   });
+
+  /* ---------------- 浮动画布：页面虚化、工具钉在视口上 ----------------
+   * 浮动时把 #dp 挪到 body 下，避免祖先容器的 transform / overflow 影响 fixed 定位；
+   * 退出时放回原来的位置，页面的其它功能（导航、语言切换、滚动）原样恢复。
+   */
+  var veil = document.createElement('div');
+  veil.className = 'dp-veil';
+  veil.setAttribute('aria-hidden', 'true');
+  veil.addEventListener('click', function () {
+    setFloat(false);
+  });
+  document.body.appendChild(veil);
+
+  function setFloat(on) {
+    on = !!on;
+    if (on === floating) return;
+    floating = on;
+
+    if (on) {
+      homeParent = host.parentNode;
+      homeNext = host.nextSibling;
+      document.body.appendChild(host);
+      host.classList.add('dp-float');
+      veil.classList.add('is-on');
+      document.documentElement.classList.add('dp-lock');
+      focusBtn.classList.add('is-on');
+      focusBtn.innerHTML = '<i class="fa-solid fa-compress"></i>';
+      status(T.focusOn);
+    } else {
+      host.classList.remove('dp-float');
+      veil.classList.remove('is-on');
+      document.documentElement.classList.remove('dp-lock');
+      focusBtn.classList.remove('is-on');
+      focusBtn.innerHTML = '<i class="fa-solid fa-expand"></i>';
+      if (homeParent) homeParent.insertBefore(host, homeNext || null);
+      status(T.focusOff);
+    }
+
+    ring.style.opacity = '0';
+    requestComposite();
+  }
 
   function setTool(tool) {
     state.tool = tool;
@@ -897,8 +948,21 @@ function trackInput(e) {
 
   document.addEventListener('keydown', function (e) {
     var tag = (e.target && e.target.tagName) || '';
-    if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
     var key = e.key.toLowerCase();
+
+    // 浮动画布：Alt+F 切换，Esc 退出（不受输入框焦点影响）
+    if (e.altKey && key === 'f') {
+      e.preventDefault();
+      setFloat(!floating);
+      return;
+    }
+    if (key === 'escape' && floating) {
+      e.preventDefault();
+      setFloat(false);
+      return;
+    }
+
+    if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
 
     if ((e.ctrlKey || e.metaKey) && key === 'z') {
       e.preventDefault();

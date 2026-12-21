@@ -1,8 +1,9 @@
-/* 画布页允许比正文栏更宽：容器只有 max-width，这里按视口撑开再居中
- * 上限 1560px 是"再宽就没必要"的那条线：1280 逻辑宽度的画布放到这个尺寸已经接近 1:1 显示 */
+/* 正文内嵌时：整块工具待在正文栏里，不越出文章卡片，和上下文字宽度对齐
+ * 想要更大的画布，用工具条上的「浮动画布」(Alt+F)，那边按视口铺满 */
 .dp-wide {
-  width: min(1560px, calc(100vw - 40px));
-  margin-left: calc((100% - min(1560px, calc(100vw - 40px))) / 2);
+  width: 100%;
+  max-width: 100%;
+  margin-left: 0;
   margin-right: 0;
 }
 
@@ -39,14 +40,120 @@
   box-sizing: border-box;
 }
 
-#dp.dp-focus {
+/* 浮动模式：整块画布脱离正文流，钉在视口上，页面自身虚化在后面
+ * 用 inset + vh 计算高度，所以 90%~100% 缩放下工具和页面都完整可见，不需要滚动 */
+#dp.dp-float {
+  position: fixed;
+  inset: max(18px, 5vh) max(18px, 5vw);
+  z-index: 9995;
+  margin: 0;
+  height: auto;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+  box-shadow: 0 26px 80px rgba(20, 18, 14, 0.42);
+}
+
+#dp.dp-float .dp-rail {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+#dp.dp-float .dp-stage {
+  height: 100%;
+  min-height: 0;
+  align-items: stretch;
+}
+
+#dp.dp-float .dp-board {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#dp.dp-float canvas.dp-canvas {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+#dp.dp-float .dp-panel {
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+/* 页面虚化层 */
+.dp-veil {
   position: fixed;
   inset: 0;
   z-index: 9990;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  overflow: auto;
+  background: rgba(26, 23, 18, 0.42);
+  -webkit-backdrop-filter: blur(6px) saturate(0.92);
+  backdrop-filter: blur(6px) saturate(0.92);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+.dp-veil.is-on {
+  opacity: 1;
+  visibility: visible;
+  cursor: zoom-out;
+}
+
+/* 浮动画布期间锁住页面滚动，退出后自动恢复 */
+html.dp-lock,
+html.dp-lock body {
+  overflow: hidden !important;
+}
+
+/* 浮动时让出右下角：语言切换胶囊会被工作区压住，先藏起来，退出后自动回来 */
+html.dp-lock .hexo-lang-switch {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+@media (max-width: 880px) {
+  /* 窄屏浮动：单列从头排，工作区自身可滚动，不硬挤成一行 */
+  #dp.dp-float {
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    align-content: start;
+    overflow-y: auto;
+  }
+
+  #dp.dp-float .dp-stage,
+  #dp.dp-float .dp-board {
+    height: auto;
+  }
+
+  #dp.dp-float canvas.dp-canvas {
+    width: 100%;
+    height: auto;
+    max-height: none;
+  }
+
+  #dp.dp-float .dp-panel {
+    height: auto;
+    overflow: visible;
+  }
+}
+
+@media (max-height: 760px) {
+  #dp.dp-float .dp-rail button {
+    height: 31px;
+  }
+
+  #dp.dp-float .dp-card {
+    padding: 7px 9px;
+  }
+
+  #dp.dp-float .dp-layers {
+    max-height: 140px;
+  }
 }
 
 /* ---------- 左侧工具条 ---------- */
@@ -112,6 +219,42 @@
   width: 100%;
   max-width: 100%;
   line-height: 0;
+  display: flex;
+  justify-content: center;
+}
+
+/* 正文内嵌时也按视口高度收一下：100% 缩放下整块工作区一屏可见，不必滚动 */
+#dp:not(.dp-float) canvas.dp-canvas {
+  width: auto;
+  max-width: 100%;
+  max-height: 60vh;
+  height: auto;
+}
+
+/* 内嵌模式把右侧面板压紧：四张卡片尽量和画布齐平，整块工具不撑高页面 */
+#dp:not(.dp-float) .dp-panel {
+  gap: 7px;
+}
+
+#dp:not(.dp-float) .dp-card {
+  padding: 7px 9px;
+}
+
+#dp:not(.dp-float) .dp-card h4 {
+  margin-bottom: 5px;
+}
+
+#dp:not(.dp-float) .dp-row {
+  margin-bottom: 5px;
+}
+
+#dp:not(.dp-float) .dp-layers {
+  max-height: 96px;
+}
+
+#dp:not(.dp-float) .dp-status {
+  margin-top: 5px;
+  font-size: 10.5px;
 }
 
 #dp canvas.dp-canvas {
