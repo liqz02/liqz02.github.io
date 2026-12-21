@@ -30,6 +30,9 @@ Drawn with a mouse but never got it right: read the sections on pressure and lay
 - [Three Grading Tools: What Curves, Levels and Saturation Each Actually Do](/2026/12/18/color-grading-three-tools/)
 - [Screen to Paper: Export, Print and the Colour in Between](/2026/12/18/screen-to-paper/)
 
+### Characters and scenes
+- [Character Turnaround: Keeping One Character Consistent From Three Angles](/2026/12/21/character-turnaround/)
+
 ## The other lines
 
 To train the eye and the hand, go to [Traditional Art](/traditional-art/) and start with the first lesson on lines; to put paper and glue to work, go to [Everyday Innovation](/life-innovation/). The three lines don't conflict and can run in parallel — just don't open all three in the same week.
