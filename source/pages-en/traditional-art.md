@@ -46,6 +46,7 @@ Can draw a still life but not a likeness: enter the portrait line, read the over
 - [Setting and Space: Giving a Figure Somewhere to Stand](/2026/12/17/setting-and-space/)
 - [Composition, Advanced: One Eye Level Sets the Whole Height of the Picture](/2026/12/18/composition-eye-level/)
 - [Two-Point Perspective: Drawing a Room Correctly](/2026/12/21/two-point-perspective/)
+- [Street Sketching: Separating the Three Pavement Layers](/2026/12/21/street-scene/)
 
 ### Hands and Light (five lessons)
 - [Hands and Expression: A Gesture Rewrites a Face](/2026/12/17/hand-and-expression/)
