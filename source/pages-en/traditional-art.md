@@ -51,6 +51,7 @@ Can draw a still life but not a likeness: enter the portrait line, read the over
 - [Metal and Drapery: Two Extremes of Texture, Side by Side](/2026/12/21/metal-fabric/)
 - [Night Drawing: Holding Information When Shadow Takes Seventy Percent](/2026/12/22/night-scene/)
 - [Glass and Reflection: The Four Layers of a Transparent Object](/2026/12/22/reflection-glass/)
+- [Threshold Space: One Small Bright Patch Inside a Door Frame](/2026/12/22/threshold-space/)
 
 ### Hands and Light (five lessons)
 - [Hands and Expression: A Gesture Rewrites a Face](/2026/12/17/hand-and-expression/)
