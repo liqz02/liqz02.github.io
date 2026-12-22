@@ -32,6 +32,7 @@ author: liqz02
 
 ### 角色与场景
 - [角色三视图：让同一个角色在三个角度都不跑样](/2026/12/21/character-turnaround/)
+- [场景与透视：把角色放进环境里的四个层次](/2026/12/22/scene-perspective-layers/)
 
 ## 另一条线
 

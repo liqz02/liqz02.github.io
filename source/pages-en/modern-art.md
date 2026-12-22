@@ -32,6 +32,7 @@ Drawn with a mouse but never got it right: read the sections on pressure and lay
 
 ### Characters and scenes
 - [Character Turnaround: Keeping One Character Consistent From Three Angles](/2026/12/21/character-turnaround/)
+- [Scene and Perspective: The Four Layers That Put a Character Inside a World](/2026/12/22/scene-perspective-layers/)
 
 ## The other lines
 
