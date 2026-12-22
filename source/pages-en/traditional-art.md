@@ -53,6 +53,7 @@ Can draw a still life but not a likeness: enter the portrait line, read the over
 - [Glass and Reflection: The Four Layers of a Transparent Object](/2026/12/22/reflection-glass/)
 - [Threshold Space: One Small Bright Patch Inside a Door Frame](/2026/12/22/threshold-space/)
 - [Water and Reflections: Light Stretched and Cut](/2026/12/22/water-reflection/)
+- [Rainy Night: Wet Ground, Umbrellas and Lamps in One Frame](/2026/12/22/rainy-night/)
 
 ### Hands and Light (five lessons)
 - [Hands and Expression: A Gesture Rewrites a Face](/2026/12/17/hand-and-expression/)
