@@ -35,16 +35,21 @@ sidebar: false
 
 ## 以后想换正式软件
 
-这块画布是故意做小的：能拉线、能铺调子、能分层。真正的大型工具多出来的是笔刷引擎、色彩管理和印刷输出。市面上的方向大致这么分——只列名字，这里不放下载链接：
+这块画布是故意做小的：能拉线、能铺调子、能分层。真正的大型工具多出来的是笔刷引擎、色彩管理和印刷输出。市面上的方向大致这么分——只列名字，这里不放下载链接；名字后面带 ★ 或 ◇ 的，是现在就能不花钱用上的：
 
 | 类型 | 用来干什么 | 常见工具 |
 | --- | --- | --- |
-| 绘画与插画 | 笔刷引擎、压感、漫画制作 | Photoshop、Clip Studio Paint、Krita、Corel Painter、Procreate |
-| 位图编辑 | 修图、拼贴、特效 | Photoshop、GIMP、Pixlr、Fresco |
-| 矢量 | Logo、图标、放大利落的边 | Illustrator、CorelDRAW、Inkscape |
-| 3D | 透视、形体与动态参考 | Blender、Maya、Pofi Create |
-| AI 生成 | 文字描述生成图像 | Midjourney、Stable Diffusion |
-| 轻量入门 | 初学者、儿童、低配电脑 | FireAlpaca、Tux Paint |
+| 绘画与插画 | 笔刷引擎、压感、漫画制作 | Photoshop、Clip Studio Paint、**Krita ★**、Corel Painter、Procreate |
+| 位图编辑 | 修图、拼贴、特效 | Photoshop、**GIMP ★**、Pixlr ◇、Fresco ◇ |
+| 矢量 | Logo、图标、放大利落的边 | Illustrator、CorelDRAW、**Inkscape ★** |
+| 3D | 透视、形体与动态参考 | **Blender ★**、Maya、Pofi Create ◇ |
+| AI 生成 | 文字描述生成图像 | Midjourney、**Stable Diffusion ★** |
+| 轻量入门 | 初学者、儿童、低配电脑 | **FireAlpaca ★**、**Tux Paint ★** |
+
+<div class="dp-note">
+<p><strong>★ 完全免费开源</strong>，装上就能用，不用注册也不用付费：Krita、GIMP、Inkscape、Blender、Stable Diffusion（自己部署）、FireAlpaca、Tux Paint。<strong>◇ 有免费版或免费额度</strong>，用到一定程度才需要付费：Pixlr、Adobe Fresco、Pofi Create。剩下没标记的是要买的。</p>
+<p>建议的顺序是：先用 Krita 或 FireAlpaca 把上面那三步练熟，等你清楚地知道「现在卡住我的是笔刷引擎，还是我的手」，再决定要不要为 Photoshop 或 Clip Studio Paint 付钱。软件能买来，手感买不来。</p>
+</div>
 
 职业插画师最后多半在 Photoshop 和 Clip Studio Paint 之间定下来；预算有限的初学者从 Krita 或 FireAlpaca 起步；做设计会往 Illustrator 走。但瓶颈从来不是软件，是比例、透视和明暗——这些只能在上面这种画布上练。
 

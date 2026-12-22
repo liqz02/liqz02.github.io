@@ -40,3 +40,5 @@ To train the eye and the hand, go to [Traditional Art](/traditional-art/) and st
 ## How to use this section
 
 Each article solves one core problem, and the title names it. The usual mistake in digital work is learning software and learning to draw at the same time; mix the two and neither improves. The order here is to train touch (pressure, brushes) and structure (layers, canvas) separately, then combine them in one finished piece. After each article, open a fresh canvas the same day and practise that one thing only.
+
+If you would rather not install anything first, the [sketchpad built into this site](/paint/) covers what these lessons need: eight brushes, layers, undo, PNG export, tablet pressure as soon as you plug in — and `Alt+F` floats it over the page when you want more room.

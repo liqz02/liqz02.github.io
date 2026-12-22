@@ -35,16 +35,21 @@ Ten minutes, three tools, one shape. That is a complete practice loop.
 
 ## If you later want a full application
 
-This sketchpad is deliberately small: it holds a line, blocks tone and keeps layers. A serious tool adds brush engines, colour management and print output. The market splits roughly like this — names only, no downloads here:
+This sketchpad is deliberately small: it holds a line, blocks tone and keeps layers. A serious tool adds brush engines, colour management and print output. The market splits roughly like this — names only, no downloads here; the ones marked ★ or ◇ are usable right now without paying:
 
 | Type | What it is for | Typical tools |
 | --- | --- | --- |
-| Painting & illustration | Brush engines, pressure, comics | Photoshop, Clip Studio Paint, Krita, Corel Painter, Procreate |
-| Bitmap editing | Retouching, collage, effects | Photoshop, GIMP, Pixlr, Fresco |
-| Vector | Logos, icons, crisp edges | Illustrator, CorelDRAW, Inkscape |
-| 3D | Perspective, form and pose reference | Blender, Maya, Pofi Create |
-| AI generation | Prompt to image | Midjourney, Stable Diffusion |
-| Lightweight | Beginners, children, low-end machines | FireAlpaca, Tux Paint |
+| Painting & illustration | Brush engines, pressure, comics | Photoshop, Clip Studio Paint, **Krita ★**, Corel Painter, Procreate |
+| Bitmap editing | Retouching, collage, effects | Photoshop, **GIMP ★**, Pixlr ◇, Fresco ◇ |
+| Vector | Logos, icons, crisp edges | Illustrator, CorelDRAW, **Inkscape ★** |
+| 3D | Perspective, form and pose reference | **Blender ★**, Maya, Pofi Create ◇ |
+| AI generation | Prompt to image | Midjourney, **Stable Diffusion ★** |
+| Lightweight | Beginners, children, low-end machines | **FireAlpaca ★**, **Tux Paint ★** |
+
+<div class="dp-note">
+<p><strong>★ Free and open source</strong> — install and draw, no account, no licence: Krita, GIMP, Inkscape, Blender, Stable Diffusion (self-hosted), FireAlpaca, Tux Paint. <strong>◇ Free tier or free allowance</strong> — you may pay once you outgrow it: Pixlr, Adobe Fresco, Pofi Create. Anything unmarked is a purchase.</p>
+<p>The order I would suggest: get the three drills above solid in Krita or FireAlpaca first, and only spend on Photoshop or Clip Studio Paint once you can say clearly whether what blocks you is a brush engine or your own hand. You can buy software; you cannot buy the hand.</p>
+</div>
 
 A professional illustrator usually settles between Photoshop and Clip Studio Paint; a beginner on a budget starts with Krita or FireAlpaca; design work pulls toward Illustrator. But the software is not the bottleneck — proportion, perspective and value are, and those are practised on a canvas like the one above.
 
