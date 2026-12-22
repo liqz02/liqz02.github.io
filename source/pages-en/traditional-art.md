@@ -50,6 +50,7 @@ Can draw a still life but not a likeness: enter the portrait line, read the over
 - [A Corner of a Room: Wall Corner, Table Edge and Floor in Three Lines](/2026/12/21/interior-corner/)
 - [Metal and Drapery: Two Extremes of Texture, Side by Side](/2026/12/21/metal-fabric/)
 - [Night Drawing: Holding Information When Shadow Takes Seventy Percent](/2026/12/22/night-scene/)
+- [Glass and Reflection: The Four Layers of a Transparent Object](/2026/12/22/reflection-glass/)
 
 ### Hands and Light (five lessons)
 - [Hands and Expression: A Gesture Rewrites a Face](/2026/12/17/hand-and-expression/)
