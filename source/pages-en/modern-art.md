@@ -37,6 +37,9 @@ Drawn with a mouse but never got it right: read the sections on pressure and lay
 ### Colour and palettes
 - [Colour Systems: How to Build Three Palettes You Can Reuse](/2026/12/23/color-system-three-palettes/)
 
+### Style and rendering
+- [Stylisation: One Line Drawing, Three Ways — And What Each One Costs](/2026/12/23/stylization-three-styles/)
+
 ## The other lines
 
 To train the eye and the hand, go to [Traditional Art](/traditional-art/) and start with the first lesson on lines; to put paper and glue to work, go to [Everyday Innovation](/life-innovation/). The three lines don't conflict and can run in parallel — just don't open all three in the same week.
