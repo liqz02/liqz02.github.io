@@ -42,6 +42,7 @@ author: liqz02
 
 ### 材质与光
 - [材质与反射：金属、玻璃、布三种表面怎么画](/2026/12/23/material-and-reflection/)
+- [夜景与霓虹：弱光环境里的三个光源怎么排](/2026/12/23/night-neon-three-lights/)
 
 ## 另一条线
 
