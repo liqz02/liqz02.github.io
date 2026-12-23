@@ -57,6 +57,7 @@ Can draw a still life but not a likeness: enter the portrait line, read the over
 - [Trees in Moonlight: What Holds a Shadow Up With No Lamp](/2026/12/22/moonlight-trees/)
 - [Bridges and Reflections: One Arch and Its Half Circle](/2026/12/23/bridge-reflection/)
 - [Quays and Boats: Three Horizontals on the Water](/2026/12/24/quay-horizontals/)
+- [Dawn: Holding the Dark When Light Takes Seven Tenths](/2026/12/25/dawn-light/)
 
 ### Hands and Light (five lessons)
 - [Hands and Expression: A Gesture Rewrites a Face](/2026/12/17/hand-and-expression/)
