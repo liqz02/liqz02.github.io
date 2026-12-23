@@ -34,6 +34,9 @@ author: liqz02
 - [角色三视图：让同一个角色在三个角度都不跑样](/2026/12/21/character-turnaround/)
 - [场景与透视：把角色放进环境里的四个层次](/2026/12/22/scene-perspective-layers/)
 
+### 色彩与配色
+- [配色系统：三套能复用的色板怎么搭](/2026/12/23/color-system-three-palettes/)
+
 ## 另一条线
 
 想练手上的观察力，去[传统艺术专区](/traditional-art/)从第一课线条开始；想把纸和胶水用起来，去[生活创新专区](/life-innovation/)。三条线互不冲突，可以并行，但同一周别开三条。
