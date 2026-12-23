@@ -24,6 +24,7 @@ Drawn with a mouse but never got it right: read the sections on pressure and lay
 ### Brushes and light
 - [Building a Brush from Zero: How Many Textures Three Sliders Can Make](/2026/12/18/brush-from-scratch/)
 - [Digital Light: Three Lighting Setups on One Line Drawing](/2026/12/18/digital-lighting-setups/)
+- [Brushes, Advanced: Building One Set from Texture Brushes and Custom Shapes](/2026/12/23/brush-advanced/)
 
 ### Workflow and delivery
 - [From Rough to Finish: One Character, One Complete Workflow](/2026/12/18/rough-to-finish/)
