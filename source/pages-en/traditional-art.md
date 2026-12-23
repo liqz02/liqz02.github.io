@@ -55,6 +55,7 @@ Can draw a still life but not a likeness: enter the portrait line, read the over
 - [Water and Reflections: Light Stretched and Cut](/2026/12/22/water-reflection/)
 - [Rainy Night: Wet Ground, Umbrellas and Lamps in One Frame](/2026/12/22/rainy-night/)
 - [Trees in Moonlight: What Holds a Shadow Up With No Lamp](/2026/12/22/moonlight-trees/)
+- [Bridges and Reflections: One Arch and Its Half Circle](/2026/12/23/bridge-reflection/)
 
 ### Hands and Light (five lessons)
 - [Hands and Expression: A Gesture Rewrites a Face](/2026/12/17/hand-and-expression/)
