@@ -58,6 +58,7 @@ Can draw a still life but not a likeness: enter the portrait line, read the over
 - [Bridges and Reflections: One Arch and Its Half Circle](/2026/12/23/bridge-reflection/)
 - [Quays and Boats: Three Horizontals on the Water](/2026/12/24/quay-horizontals/)
 - [Dawn: Holding the Dark When Light Takes Seven Tenths](/2026/12/25/dawn-light/)
+- [A City Skyline: Drawing a Row of Buildings as a Band of Trees](/2026/12/26/city-skyline/)
 
 ### Hands and Light (five lessons)
 - [Hands and Expression: A Gesture Rewrites a Face](/2026/12/17/hand-and-expression/)
