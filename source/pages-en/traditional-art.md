@@ -60,6 +60,7 @@ Can draw a still life but not a likeness: enter the portrait line, read the over
 - [Dawn: Holding the Dark When Light Takes Seven Tenths](/2026/12/25/dawn-light/)
 - [A City Skyline: Drawing a Row of Buildings as a Band of Trees](/2026/12/26/city-skyline/)
 - [Steps and Walls: Keeping an Architectural Detail from Going Stiff](/2026/12/27/steps-and-walls/)
+- [Tree Shadows on Snow: The Brightest-Bouncing Ground](/2026/12/28/snow-tree-shadows/)
 
 ### Hands and Light (five lessons)
 - [Hands and Expression: A Gesture Rewrites a Face](/2026/12/17/hand-and-expression/)
