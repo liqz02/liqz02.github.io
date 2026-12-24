@@ -48,6 +48,9 @@ Drawn with a mouse but never got it right: read the sections on pressure and lay
 ### Output and books
 - [Portfolio and Layout: Turning a Set of Drawings into a Book You Can Send Out](/2026/12/23/portfolio-layout/)
 
+### Storyboard and narrative
+- [Storyboard: Telling One Shot on a Single Page](/2026/12/23/storyboard-one-page/)
+
 ## The other lines
 
 To train the eye and the hand, go to [Traditional Art](/traditional-art/) and start with the first lesson on lines; to put paper and glue to work, go to [Everyday Innovation](/life-innovation/). The three lines don't conflict and can run in parallel — just don't open all three in the same week.
