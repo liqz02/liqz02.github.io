@@ -1,0 +1,35 @@
+---
+title: "Ink & Brush: The First Layer of Ink Painting"
+date: 2026-12-23 11:20:00
+lang: en
+permalink: ink/
+author: liqz02
+---
+
+[← Back to Traditional Art](/traditional-art/)
+
+Pencil taught you to control value with a grey scale. Ink gives you one bottle and a bowl of water: value has to be **mixed**, not purchased. This line takes the same four things — value, form, space, touch — and rebuilds them on absorbent paper.
+
+**The first batch is in preparation** and will be listed here in order once published. For the part that already works, start with [Pencil and Charcoal](/sketch/).
+
+## The first eight lessons
+
+1. **Five tones of ink** — charred, dense, heavy, pale, clear; water ratios instead of a value chart
+2. **The independent line** — why one line can finish a picture without describing volume
+3. **Landscape in three steps** — outline, texture strokes, wash
+4. **Wet and dry** — two kinds of time on one sheet
+5. **Reserved white** — space is what you leave out
+6. **Orchid and bamboo** — one leaf, three strokes, repetition with variation
+7. **Copying an old master** — from shape to brush
+8. **The same tree** — pencil and ink in turn (the bridge back to the sketch series)
+
+## Rules shared with the sketch series
+
+- value is still a quota: five tones are five steps, allotted before you start;
+- form still comes from structure: bone points and turning planes first, ink last;
+- space still comes from contrast: pale for far, dense for near — aerial perspective made blunt;
+- touch still has rhythm: even centre-brush speed, pressed side-brush — the ink answer to hatching direction and density.
+
+## How to use this section
+
+One lesson, one action. Lesson one: mix five dishes of ink and draw nothing. Lesson two: one line, a whole sheet of it. The barrier in ink painting is not the hand, it is daring to leave the paper empty.
