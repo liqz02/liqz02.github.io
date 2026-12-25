@@ -44,6 +44,7 @@ Drawn with a mouse but never got it right: read the sections on pressure and lay
 ### Material and light
 - [Material and Reflection: Painting Metal, Glass and Cloth](/2026/12/23/material-and-reflection/)
 - [Night and Neon: Arranging Three Light Sources in a Low-Light Scene](/2026/12/23/night-neon-three-lights/)
+- [Water and Weather: Rain, Fog and Reflective Water, Three Ways](/2026/12/24/water-and-weather/)
 
 ### Output and books
 - [Portfolio and Layout: Turning a Set of Drawings into a Book You Can Send Out](/2026/12/23/portfolio-layout/)
