@@ -51,6 +51,7 @@ Drawn with a mouse but never got it right: read the sections on pressure and lay
 
 ### Storyboard and narrative
 - [Storyboard: Telling One Shot on a Single Page](/2026/12/23/storyboard-one-page/)
+- [Urban Sketching: Drawing a Whole Street in a Day, and What to Leave Out](/2026/12/24/urban-sketches-day/)
 
 ## The other lines
 
