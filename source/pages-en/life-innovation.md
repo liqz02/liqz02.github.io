@@ -16,6 +16,7 @@ Every entry covers: what the finished object is, which materials it takes, how m
 
 ## Articles in this section
 
+- [A Balloon Holds a Papier-Mâché Mask](/2026/12/24/paper-mask/): three layers, two extra at the nose, balloon deflated out.
 - [One Glass Jar, One Pulp Shell, One Night Light](/2026/12/23/jar-night-light/): 2 mm of shell, light out of four windows.
 - [Three Parcel Boxes, One Pull-Out Drawer Unit](/2026/12/22/parcel-drawer/): cardboard as its own runner, half a millimetre makes the glide.
 - [Give the Pen Pot a Lid That Bites](/2026/12/22/monster-lid/): a paperclip axle, rubber-band bite, two pulp jaws.
