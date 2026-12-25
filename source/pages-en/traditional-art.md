@@ -17,10 +17,10 @@ It is kept strictly apart from Everyday Innovation: **this side solves how to dr
 
 From the first stroke to shadows on snow, five strands side by side: basics, the portrait, form and space, hands and light, materials and method. Never held a pencil: start at lesson one. Can draw a still life but not a likeness: go straight into the portrait strand.
 
-### Ink & Brush (ink painting · first 8 lessons · begun)
+### Ink & Brush (ink painting · first 8 lessons · two live)
 [Enter the ink section](/ink/)
 
-Value no longer comes from a pencil's grey scale but from the ratio of water. Five tones mixed by hand, why a line can stand on its own, reserved white and wet-into-dry — the sketch rules rebuilt with another set of tools. Lesson one, *Five Tones of Ink*, is live.
+Value no longer comes from a pencil's grey scale but from the ratio of water. Five tones mixed by hand, why a line can stand on its own, reserved white and wet-into-dry — the sketch rules rebuilt with another set of tools. Lesson one, *Five Tones of Ink*, and lesson two, *The Line Can Stand Alone*, are live.
 
 ### Colour & Body (oil and acrylic · first 7 lessons in preparation)
 [Enter the oil section](/oil/)
