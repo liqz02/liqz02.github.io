@@ -55,6 +55,7 @@ Drawn with a mouse but never got it right: read the sections on pressure and lay
 
 ### Commissions and delivery
 - [Commissions and Quotes: One Illustration from Enquiry to Delivery](/2026/12/28/commissions-and-quotes/)
+- [Old Work, Reorganised: Turning Three-Year-Old Drawings into Usable Material](/2026/12/28/old-work-reorganised/)
 
 ## The other lines
 
