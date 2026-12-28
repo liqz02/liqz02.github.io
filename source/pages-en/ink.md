@@ -10,13 +10,14 @@ author: liqz02
 
 Pencil taught you to control value with a grey scale. Ink gives you one bottle and a bowl of water: value has to be **mixed**, not purchased. This line takes the same four things — value, form, space, touch — and rebuilds them on absorbent paper.
 
-**The first four lessons are live**; the rest follow in order. Read what already works below, or start from [Pencil and Charcoal](/sketch/).
+**The first five lessons are live**; the rest follow in order. Read what already works below, or start from [Pencil and Charcoal](/sketch/).
 
 ## Published
 - [Five Tones of Ink: Why One Black Can Make Five Values](/2026/12/29/ink-five-tones/)
 - [The Line Can Stand Alone: Why One Line Without Volume Is a Finished Drawing](/2026/12/30/ink-line-independence/)
 - [Outline, Texture, Wash: Three Steps to a Mountain, in This Order Only](/2026/12/31/ink-wash-landscape/)
 - [Wet and Dry: Two Kinds of Time on One Sheet](/2027/01/01/ink-wet-dry/)
+- [Reserved White: Space Is Saved, Not Left Over](/2027/01/02/ink-leaving-blank/)
 
 ## The first eight lessons
 
@@ -24,7 +25,7 @@ Pencil taught you to control value with a grey scale. Ink gives you one bottle a
 2. **The independent line** — why one line can finish a picture without describing volume (published)
 3. **Landscape in three steps** — outline, texture strokes, wash (published)
 4. **Wet and dry** — two kinds of time on one sheet (published)
-5. **Reserved white** — space is what you leave out
+5. **Reserved white** — space is what you leave out (published)
 6. **Orchid and bamboo** — one leaf, three strokes, repetition with variation
 7. **Copying an old master** — from shape to brush
 8. **The same tree** — pencil and ink in turn (the bridge back to the sketch series)
