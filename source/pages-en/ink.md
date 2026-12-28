@@ -10,7 +10,7 @@ author: liqz02
 
 Pencil taught you to control value with a grey scale. Ink gives you one bottle and a bowl of water: value has to be **mixed**, not purchased. This line takes the same four things — value, form, space, touch — and rebuilds them on absorbent paper.
 
-**The first six lessons are live**; the rest follow in order. Read what already works below, or start from [Pencil and Charcoal](/sketch/).
+**The first seven lessons are live**; the rest follow in order. Read what already works below, or start from [Pencil and Charcoal](/sketch/).
 
 ## Published
 - [Five Tones of Ink: Why One Black Can Make Five Values](/2026/12/29/ink-five-tones/)
@@ -19,6 +19,7 @@ Pencil taught you to control value with a grey scale. Ink gives you one bottle a
 - [Wet and Dry: Two Kinds of Time on One Sheet](/2027/01/01/ink-wet-dry/)
 - [Reserved White: Space Is Saved, Not Left Over](/2027/01/02/ink-leaving-blank/)
 - [Orchid and Bamboo: One Leaf, Three Strokes](/2027/01/03/ink-orchid-bamboo/)
+- [Copying an Old Master: From Shape to Brush](/2027/01/04/ink-copying-old-master/)
 
 ## The first eight lessons
 
@@ -28,7 +29,7 @@ Pencil taught you to control value with a grey scale. Ink gives you one bottle a
 4. **Wet and dry** — two kinds of time on one sheet (published)
 5. **Reserved white** — space is what you leave out (published)
 6. **Orchid and bamboo** — one leaf, three strokes, repetition with variation (published)
-7. **Copying an old master** — from shape to brush
+7. **Copying an old master** — from shape to brush (published)
 8. **The same tree** — pencil and ink in turn (the bridge back to the sketch series)
 
 ## Rules shared with the sketch series
