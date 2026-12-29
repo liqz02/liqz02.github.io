@@ -21,6 +21,9 @@ author: liqz02
 ### 电脑创作（起步）
 - [屏幕不是纸：电脑创作的第一课](/2026/12/18/digital-canvas-first-lesson/)
 
+### 设备与维护
+- [画材与设备：什么时候该换](/2026/12/29/gear-replacement-cycle/)
+
 ### 笔刷与光影
 - [笔刷从零调：三个滑杆能造出多少种质感](/2026/12/18/brush-from-scratch/)
 - [数字光影：给同一张线稿打三种光](/2026/12/18/digital-lighting-setups/)

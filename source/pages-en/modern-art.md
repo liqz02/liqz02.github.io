@@ -21,6 +21,9 @@ Drawn with a mouse but never got it right: read the sections on pressure and lay
 ### Making art on a computer (starting out)
 - [A Screen Is Not Paper: Your First Lesson in Making Art on a Computer](/2026/12/18/digital-canvas-first-lesson/)
 
+### Kit and maintenance
+- [Kit and Hardware: When to Replace What](/2026/12/29/gear-replacement-cycle/)
+
 ### Brushes and light
 - [Building a Brush from Zero: How Many Textures Three Sliders Can Make](/2026/12/18/brush-from-scratch/)
 - [Digital Light: Three Lighting Setups on One Line Drawing](/2026/12/18/digital-lighting-setups/)
