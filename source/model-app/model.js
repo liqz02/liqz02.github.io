@@ -625,13 +625,86 @@
   var keyLight = new THREE.DirectionalLight(0xfff2df, 2.1);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(2048, 2048);
-  keyLight.shadow.bias = -0.0008;
+  /* 偏移只留极小一点点：原来的 -0.0008 在 far=14 的深度范围里相当于把影子整体推开
+   * 十几厘米，影子会离开脚底、边缘缺一块和地面同色的空隙（就是"影子不贴合"的来源） */
+  keyLight.shadow.bias = -0.0002;
+  if ('normalBias' in keyLight.shadow) keyLight.shadow.normalBias = 0.02;
   keyLight.shadow.radius = 2.5;
-  var sc = keyLight.shadow.camera;
-  sc.left = -2.6; sc.right = 2.6; sc.top = 2.4; sc.bottom = -0.6; sc.near = 0.4; sc.far = 14;
   keyLight.target.position.set(0, 0.85, 0);
   scene.add(keyLight);
   scene.add(keyLight.target);
+
+  /* 阴影相机自适应：按"当前实际在场的东西"（人 + 动物 + 底座）算包围盒，
+   * 再把它们的影子在地面上的落点一起算进框里——
+   * 只框住物体是不够的：光越斜影子越长，影子长度一超出框就被齐刷刷切掉，
+   * 看上去就是"影子少了一块、那块和地面同色"。深度范围也要跟着收紧，
+   * 否则 bias 会被放大成肉眼可见的位移（影子离开脚底）。 */
+  var shBox = new THREE.Box3();
+  var shTmp = new THREE.Box3();
+  var shCtr = new THREE.Vector3();
+  var shSize = new THREE.Vector3();
+  var shDir = new THREE.Vector3();
+  function fitShadow() {
+    var any = false;
+    function acc(o) {
+      if (!o || !o.visible) return;
+      shTmp.setFromObject(o);
+      if (shTmp.isEmpty()) return;
+      if (any) shBox.union(shTmp); else { shBox.copy(shTmp); any = true; }
+    }
+    acc(figure);
+    acc(animalGroup);
+    propMeshes.forEach(function (m) {
+      if (m.geometry.type === 'CircleGeometry') return;   /* 地面无限大，不算进框 */
+      acc(m);
+    });
+    if (!any) return;
+
+    var L = S.light;
+    var a = L.az * DEG, e = L.el * DEG;
+    shDir.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).normalize();
+
+    var casters = shBox.clone();
+    /* 影子落点也要进框：把包围盒 8 个角沿着"光的反方向"投到地面（y=0）。
+     * 只框住物体不框影子的话，光一斜、影子长出框就被齐刷刷截断，
+     * 断口之外的地面又完全受光 —— 看上去就是"影子缺一块、那块地面白得像底座"。 */
+    if (shDir.y > 0.03) {
+      var CAP = 6;                                  /* 光极低时影子拉十几米，超出画面就不必再框 */
+      for (var i = 0; i < 8; i++) {
+        var cx = (i & 1) ? casters.max.x : casters.min.x;
+        var cy = (i & 2) ? casters.max.y : casters.min.y;
+        var cz = (i & 4) ? casters.max.z : casters.min.z;
+        var t = Math.max(0, cy) / shDir.y;           /* 沿 -shDir 落到 y=0 的距离 */
+        if (t > CAP) t = CAP;
+        shTmp.makeEmpty();
+        shTmp.expandByPoint(new THREE.Vector3(cx - shDir.x * t, 0, cz - shDir.z * t));
+        shBox.union(shTmp);
+      }
+    }
+
+    shBox.getCenter(shCtr);
+    shBox.getSize(shSize);
+    var R = Math.max(1.0, shSize.length() * 0.5);
+    var dist = R * 2.4 + 0.8;
+    var sc = keyLight.shadow.camera;
+    var ext = R * 1.06 + 0.06;
+
+    keyLight.target.position.copy(shCtr);
+    keyLight.target.updateMatrixWorld();
+    keyLight.position.copy(shCtr).addScaledVector(shDir, dist);
+
+    sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext;
+    sc.near = 0.05;
+    sc.far = dist + R * 1.6;
+    /* 光几乎垂直时默认的 up 会和视线平行导致图翻转，换一根轴 */
+    if (Math.abs(shDir.y) > 0.97) sc.up.set(0, 0, 1); else sc.up.set(0, 1, 0);
+    sc.updateProjectionMatrix();
+    /* "Shadow soft" 换算成世界尺度再折回阴影贴图像素，换体型/加动物时软硬不会跳。
+     * PCF 的采样核是固定的，radius 太大只会出层状条带，上限压到 8 个 texel。 */
+    var texel = (2 * ext) / keyLight.shadow.mapSize.x;
+    var want = (L.soft == null ? 2.5 : L.soft) * 0.012;
+    keyLight.shadow.radius = Math.max(0.6, Math.min(8, want / Math.max(0.0005, texel)));
+  }
 
   var fillLight = new THREE.DirectionalLight(0xd9e4f2, 0.55);
   scene.add(fillLight);
@@ -783,12 +856,10 @@
     var L = S.light;
     var a = L.az * DEG;
     var e = L.el * DEG;
-    var r = 5;
     var k = L.expo == null ? 1 : L.expo;
-    keyLight.position.set(Math.sin(a) * Math.cos(e) * r, Math.sin(e) * r, Math.cos(a) * Math.cos(e) * r);
     keyLight.intensity = L.key * k;
     keyLight.castShadow = !!L.shadow;
-    keyLight.shadow.radius = L.soft == null ? 2.5 : L.soft;
+    /* 软硬由 fitShadow() 按阴影贴图的 texel 换算，见那边 */
 
     var fa = a + Math.PI * 0.92;
     fillLight.position.set(Math.sin(fa) * 2.6, 1.7, Math.cos(fa) * 2.6);
@@ -987,6 +1058,13 @@
     var dist = fitD * zoom;
     var tgt = ctr;
 
+    /* 雾的距离跟着取景距离走：原来写死 4.6~11，镜头一拉远（加动物、换体型、加底座）
+     * 整个人被雾糊成一片底色，看着像"影子和模型都被一层同色蒙住了" */
+    if (scene.fog) {
+      scene.fog.near = dist * 1.15 + 0.6;
+      scene.fog.far = dist * 2.6 + 2.4;
+    }
+
     persp.position.copy(tgt).addScaledVector(dir, dist);
     persp.lookAt(tgt);
 
@@ -1025,6 +1103,7 @@
   }
 
   function renderOnce() {
+    fitShadow();               /* 姿态/体型/底座/动物一变，阴影框跟着重算 */
     renderer.render(scene, cam);
   }
 
@@ -1144,8 +1223,10 @@
   renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  /* PCF 才会读 shadow.radius——PCFSoft 是固定核，「阴影柔」滑杆在它下面是死的 */
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   if ('outputEncoding' in renderer && THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+
 
   /* 关节列表：按父子关系缩进 */
   var DEPTH = {
