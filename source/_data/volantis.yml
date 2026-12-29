@@ -12,21 +12,10 @@ navbar:
     icon: fa-solid fa-blog
     title: __SITE_TITLE__
   menu:
+    # 顺序即权重：三个专区先出现，两个工具收进「工具专区」下拉，归档/标签押后
     - name: __NAV_BLOG__
       icon: fa-solid fa-rss
       url: /
-    - name: __NAV_ARCHIVES__
-      icon: fa-solid fa-archive
-      url: archives/
-    - name: __NAV_TAGS__
-      icon: fa-solid fa-tags
-      url: tags/
-    - name: __NAV_DRAW__
-      icon: fa-solid fa-paintbrush
-      url: paint/
-    - name: __NAV_MODEL__
-      icon: fa-solid fa-person
-      url: model/
     - name: __TRADITIONAL_ART__
       icon: fa-solid fa-pen-nib
       url: traditional-art/
@@ -36,10 +25,35 @@ navbar:
     - name: __MODERN_ART__
       icon: fa-solid fa-desktop
       url: modern-art/
+    - name: __NAV_TOOLS__
+      icon: fa-solid fa-toolbox
+      url: tools/
+      rows:
+        - name: __NAV_TOOL_CANVAS__
+          icon: fa-solid fa-paintbrush
+          url: paint/
+        - name: __NAV_TOOL_MODEL__
+          icon: fa-solid fa-person
+          url: model/
+    - name: __NAV_ARCHIVES__
+      icon: fa-solid fa-archive
+      url: archives/
+    - name: __NAV_TAGS__
+      icon: fa-solid fa-tags
+      url: tags/
     - name: GitHub
       icon: fa-brands fa-github
       url: https://github.com/liqz02
   search: __NAV_SEARCH__
+
+# 导航栏铺满整行（默认 auto 在宽屏上只有 65vw，九项标签挤在一起）
+custom_css:
+  navbar:
+    width: max
+    height: 64px
+    # 不要 blur：backdrop-filter 会把 header 子树裁到自身高度，
+    # 「工具专区」的下拉面板只画得出顶上一窄条。玻璃感换来的是下拉不可用，不值。
+    effect: [shadow, floatable]
 
 # ============ 首页封面 ============
 cover:
