@@ -328,6 +328,37 @@
   padding: 5px 4px;
 }
 
+/* 动物：这一栏的按钮也是三列，已加入的动物排成可点掉的小标签 */
+#mm .mm-animals {
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+}
+
+#mm .mm-animals .mm-btn {
+  font-size: 11.5px;
+  padding: 5px 3px;
+}
+
+#mm .mm-animal-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+  min-height: 22px;
+}
+
+#mm .mm-tag {
+  font-size: 11px;
+  padding: 3px 7px;
+  border-color: #cdb8a4;
+  background: #f3e6da;
+}
+
+#mm .mm-empty {
+  font-size: 11px;
+  color: #a49d8d;
+  line-height: 22px;
+}
+
 #mm .mm-swatch {
   flex: 1;
   height: 22px;

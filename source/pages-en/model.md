@@ -42,7 +42,17 @@ Ten minutes, three moves, one sheet — a complete loop of looking.
 
 The *Light handle* makes the light visible: it sits in the direction the key light comes from. Drag it sideways to swing the azimuth, up or down to raise the height — the same two sliders, gripped directly, with the terminator and the cast shadow following live. Untick it when it gets in the way; it never appears in the exported PNG.
 
-The fit itself is measured from the geometry: the underside of the pelvis when seated, the lowest point when standing, then a hair of clearance — a sliver of air rather than a clip.
+The fit itself is measured from the geometry: the underside of the pelvis together with both thighs when seated, the lowest point when standing, then a hair of clearance; after that the body is swept once more against the solid base and raised until nothing is swallowed — a sliver of air rather than a clip.
+
+*Auto fit* is on by default, so changing the pose or the base drops the figure onto the floor or the seat by itself. Turn it off and placement is entirely yours; press *Fit to base* when you want it to settle back down.
+
+## Animals (optional)
+
+Four low-poly animals — dog, cat, rabbit, horse. They can share the stage with the figure, up to three of them, so four bodies in total. Click a name to add one, click its tag to take it away, *Clear* removes them all. They land on your left and right according to the side you are currently looking from (the third one goes to the back corner), always facing the figure so proportions are easy to compare, and they are lit by the same key, fill and floor shadow — so a figure-plus-animal composition can be practised in one go.
+
+## Start over
+
+When it has drifted past recognition, press *Reset all* in the pose card: standing, adult, ground on, no add-ons, default light, cream paper, front view, animals cleared, undo history wiped — a fresh sheet.
 
 ## Base and backdrop
 

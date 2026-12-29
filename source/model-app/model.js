@@ -34,6 +34,9 @@
         float: '浮动工作区 (Alt+F)',
         pill: '⤢ 浮动工作区', pillOff: '⤡ 回到页面',
         fit: '贴合底座', fitDone: '已按底座对齐', fitNone: '先打开地面，或加一件辅助底座',
+        fitAuto: '自动贴合', reset: '全部复原', resetDone: '已复原到初始状态',
+        animals: '动物（可选）', a_dog: '狗', a_cat: '猫', a_rabbit: '兔', a_horse: '马',
+        a_clear: '清空', aCap: '最多 3 个', animalAdd: '已加入 1 个', animalMax: '最多同时 3 个动物', animalCleared: '动物已清空',
         prop: '底座', groundLabel: '地面', g_on: '有地面', g_off: '无地面',
         seatLabel: '辅助（可选）', p_none: '无', p_floor: '地面', p_stool: '凳', p_chair: '椅',
         p_stairs: '台阶', p_platform: '平台', p_cylinder: '圆柱台',
@@ -69,6 +72,9 @@
         float: 'Float workspace (Alt+F)',
         pill: '⤢ Float workspace', pillOff: '⤡ Back in the page',
         fit: 'Fit to base', fitDone: 'Aligned to the base', fitNone: 'Turn the ground on, or add a prop first',
+        fitAuto: 'Auto fit', reset: 'Reset all', resetDone: 'Back to the starting state',
+        animals: 'Animals (optional)', a_dog: 'Dog', a_cat: 'Cat', a_rabbit: 'Rabbit', a_horse: 'Horse',
+        a_clear: 'Clear', aCap: 'Up to 3', animalAdd: 'One added', animalMax: 'Three animals at most', animalCleared: 'Animals cleared',
         prop: 'Base', groundLabel: 'Ground', g_on: 'Ground on', g_off: 'No ground',
         seatLabel: 'Add-ons (optional)', p_none: 'None', p_floor: 'Floor', p_stool: 'Stool', p_chair: 'Chair',
         p_stairs: 'Stairs', p_platform: 'Platform', p_cylinder: 'Plinth',
@@ -246,8 +252,9 @@
       hipL: [-88, 0, 4], kneeL: [86, 0, 0], ankleL: [-4, 0, 0],
       hipR: [-88, 0, -4], kneeR: [86, 0, 0], ankleR: [-4, 0, 0],
       spine: [6, 0, 0], neck: [4, 0, 0],
-      shoulderL: [-12, 0, 10], elbowL: [-26, 0, 0],
-      shoulderR: [-12, 0, -10], elbowR: [-26, 0, 0]
+      /* 手臂略向外、手垂在体侧：之前的手正好落在膝盖上，会插进大腿里 */
+      shoulderL: [-10, 0, 22], elbowL: [-14, 0, 0],
+      shoulderR: [-10, 0, -22], elbowR: [-14, 0, 0]
     },
     reach: {
       rootY: 0, shoulderR: [0, 0, -158], elbowR: [-8, 0, 0],
@@ -286,7 +293,9 @@
   /* 底座分两层：地面是常驻的基本盘（默认开着），凳、椅、台阶、平台、圆柱台是可选的辅助件，
    * 加在地面之上，用来当坐具、垫高、练单腿站立 */
   var SEATS = ['none', 'stool', 'chair', 'stairs', 'platform', 'cylinder'];
-  var SEAT_TOP = { none: 0, stool: 0.515, chair: 0.515, stairs: 0.48, platform: 0.18, cylinder: 0.46 };
+  /* 这里记的是"承托面"的真实高度，即凳面/椅面的上表面，不是板子中心：
+   * 凳面 0.05 厚、中心 0.515，所以面上是 0.54；之前写 0.515 会让人坐下时陷进板子 2.5cm */
+  var SEAT_TOP = { none: 0, stool: 0.54, chair: 0.54, stairs: 0.48, platform: 0.18, cylinder: 0.46 };
 
   /* ---------------- 场景 ---------------- */
 
@@ -360,8 +369,8 @@
   }
 
   /* 换体型：整个骨架按新体型的系数重建，然后把手上的姿态原样贴回去 */
-  function setBody(key) {
-    if (!BODIES[key] || key === S.body) return;
+  function setBody(key, force) {
+    if (!BODIES[key] || (key === S.body && !force)) return;
     var pose = readPose();
     KEYS.forEach(function (k) {
       var g = joints[k].group;
@@ -435,9 +444,11 @@
         add(leg(p[0], p[1], 0.49));
       });
     } else if (seat === 'stairs') {
+      /* 台阶由前向后升高，最高一级正好压在人体中轴上：站着/坐着都在最高一级上，
+       * 之前是把台阶往身后叠，人等于悬在台阶前方 */
       for (var i = 0; i < 3; i++) {
         var h = 0.16 * (i + 1);
-        add(pBox(0.92, h, 0.34, 0, h / 2, -0.34 * i - 0.17));
+        add(pBox(0.86, h, 0.30, 0, h / 2, 0.30 * (2 - i)));
       }
     } else if (seat === 'platform') {
       add(pBox(0.94, 0.18, 0.94, 0, 0.09, 0));
@@ -462,13 +473,162 @@
 
   scene.add(figure);
 
+  /* ---------------- 动物（拓展件，可以和人体同时在场） ----------------
+   * 同样只用球、圆柱、方块拼，没有外部模型文件。狗、猫、兔、马四档，
+   * 默认站在人体两侧当比例参照；和人体共用同一套主光/补光/轮廓光与地面阴影。
+   */
+  var ANIMALS = {
+    dog: { tone: 0xd7cbb6, scale: 1 },
+    cat: { tone: 0xdfd6c4, scale: 1 },
+    rabbit: { tone: 0xe3dbcb, scale: 1 },
+    horse: { tone: 0xcfc2ad, scale: 0.82 }     /* 马按小马的比例放，不然比人还高，画面装不下 */
+  };
+  var ANIMAL_CAP = 3;                 /* 同时最多 3 个，连人一共 4 个形体 */
+  /* 站位相对"当前视线"错开：加进来的第一、二只落在左右两侧，第三只落在斜后方。
+   * 这样无论你此刻是正面还是 3/4，动物都不会压住模特本人；之后转视角它们留在原地。 */
+  var ANIMAL_OFFS = [90, -90, 135];
+  var ANIMAL_R = 1.36;
+  var animalGroup = new THREE.Group();
+  scene.add(animalGroup);
+  var animals = [];                   /* [{kind, slot, group, mat}] */
+  var animalBtnBox = null;
+
+  function animalMesh(g, mat, kind, a, at, rot) {
+    var m = new THREE.Mesh(makeGeo(kind, a), mat);
+    m.position.fromArray(at);
+    if (rot) m.rotation.set(rot[0], rot[1], rot[2]);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    g.add(m);
+    return m;
+  }
+
+  /* 四个物种各自的拼法：y 向上、+z 朝前。腿一律用 tube（从原点向下伸），
+   * 所以腿零件的 y 就是"腿根高度"，长度按腿根高度给，脚正好落到 0 */
+  function buildAnimal(kind) {
+    var mat = new THREE.MeshStandardMaterial({ color: ANIMALS[kind].tone, roughness: 0.85, metalness: 0.02 });
+    var g = new THREE.Group();
+    var A = function (k, a, at, rot) { return animalMesh(g, mat, k, a, at, rot); };
+
+    if (kind === 'dog') {
+      A('ell', [0.135, 0.115, 0.30], [0, 0.40, 0]);            /* 躯干 */
+      A('ell', [0.105, 0.10, 0.09], [0, 0.42, 0.20]);          /* 胸 */
+      A('ell', [0.11, 0.11, 0.10], [0, 0.40, -0.16]);          /* 后臀 */
+      [[0.092, 0.17], [-0.092, 0.17], [0.088, -0.18], [-0.088, -0.18]].forEach(function (p) {
+        A('tube', [0.030, 0.026, 0.38], [p[0], 0.38, p[1]]);
+      });
+      A('ell', [0.095, 0.088, 0.108], [0, 0.545, 0.30]);        /* 头 */
+      A('ell', [0.048, 0.040, 0.068], [0, 0.520, 0.415]);       /* 吻 */
+      A('box', [0.026, 0.075, 0.048], [0.058, 0.625, 0.295], [0.85, 0, -0.15]);   /* 耳（向后折） */
+      A('box', [0.026, 0.075, 0.048], [-0.058, 0.625, 0.295], [0.85, 0, 0.15]);
+      A('tube', [0.020, 0.014, 0.24], [0, 0.46, -0.27], [2.4, 0, 0]);             /* 尾（翘起） */
+    } else if (kind === 'cat') {
+      A('ell', [0.090, 0.110, 0.120], [0, 0.225, 0.01]);       /* 上身 */
+      A('ell', [0.105, 0.100, 0.115], [0, 0.130, -0.09]);      /* 后臀 */
+      A('tube', [0.020, 0.018, 0.205], [0.050, 0.215, 0.09]);
+      A('tube', [0.020, 0.018, 0.205], [-0.050, 0.215, 0.09]);
+      A('ell', [0.078, 0.075, 0.078], [0, 0.350, 0.055]);      /* 头 */
+      A('ell', [0.030, 0.024, 0.026], [0, 0.330, 0.122]);      /* 吻 */
+      A('box', [0.044, 0.062, 0.020], [0.038, 0.412, 0.050], [0, 0, -0.28]);      /* 耳 */
+      A('box', [0.044, 0.062, 0.020], [-0.038, 0.412, 0.050], [0, 0, 0.28]);
+      A('tube', [0.017, 0.012, 0.24], [0, 0.105, -0.17], [2.9, 0, 0]);            /* 尾（垂地） */
+    } else if (kind === 'rabbit') {
+      A('ell', [0.090, 0.100, 0.130], [0, 0.155, -0.01]);
+      A('ell', [0.100, 0.088, 0.095], [0, 0.110, -0.09]);
+      A('tube', [0.018, 0.016, 0.120], [0.042, 0.100, 0.075]);
+      A('tube', [0.018, 0.016, 0.120], [-0.042, 0.100, 0.075]);
+      A('ell', [0.068, 0.066, 0.075], [0, 0.260, 0.100]);
+      A('ell', [0.018, 0.072, 0.028], [0.028, 0.375, 0.090], [0.18, 0, -0.10]);   /* 耳 */
+      A('ell', [0.018, 0.072, 0.028], [-0.028, 0.375, 0.090], [0.18, 0, 0.10]);
+      A('ell', [0.038, 0.038, 0.042], [0, 0.120, -0.190]);                        /* 尾球 */
+    } else {
+      /* horse */
+      A('ell', [0.160, 0.170, 0.380], [0, 0.780, 0]);
+      A('ell', [0.145, 0.155, 0.130], [0, 0.800, 0.220]);
+      [[0.102, 0.250], [-0.102, 0.250], [0.098, -0.250], [-0.098, -0.250]].forEach(function (p) {
+        A('tube', [0.036, 0.030, 0.700], [p[0], 0.700, p[1]]);
+      });
+      A('ell', [0.075, 0.185, 0.075], [0, 0.980, 0.340], [0.55, 0, 0]);   /* 颈 */
+      A('ell', [0.070, 0.072, 0.130], [0, 1.150, 0.520], [0.28, 0, 0]);   /* 头 */
+      A('ell', [0.052, 0.048, 0.052], [0, 1.100, 0.620], [0.28, 0, 0]);   /* 吻 */
+      A('box', [0.026, 0.070, 0.032], [0.052, 1.250, 0.470], [0.2, 0, -0.2]);
+      A('box', [0.026, 0.070, 0.032], [-0.052, 1.250, 0.470], [0.2, 0, 0.2]);
+      A('tube', [0.042, 0.018, 0.400], [0, 0.880, -0.400], [2.3, 0, 0]);  /* 尾 */
+    }
+    return { group: g, mat: mat };
+  }
+
+  function placeAnimal(inst) {
+    var base = ((S.view && S.view.az) || 0) * Math.PI / 180;
+    var a = base + ANIMAL_OFFS[inst.slot % ANIMAL_OFFS.length] * Math.PI / 180;
+    var x = Math.sin(a) * ANIMAL_R;
+    var z = Math.cos(a) * ANIMAL_R;
+    inst.group.position.set(x, 0, z);
+    inst.group.rotation.y = Math.atan2(-x, -z);   /* 一律面向人体，便于比较比例 */
+    inst.group.scale.setScalar(ANIMALS[inst.kind].scale || 1);
+  }
+
+  function paintAnimals() {
+    if (!animalBtnBox) return;
+    animalBtnBox.innerHTML = S.animals.length
+      ? S.animals.map(function (a, i) {
+          return '<button class="mm-btn mm-tag" data-animal-rm="' + i + '">' + T['a_' + a.kind] + ' ✕</button>';
+        }).join('')
+      : '<span class="mm-empty">' + T.aCap + '</span>';
+    Array.prototype.forEach.call(host.querySelectorAll('[data-animal]'), function (b) {
+      b.disabled = S.animals.length >= ANIMAL_CAP;
+    });
+  }
+
+  /* 按 S.animals 重建场景里的动物：一键复原、刷新页面都走这里 */
+  function applyAnimals() {
+    animals.forEach(function (a) {
+      a.group.traverse(function (o) { if (o.isMesh) o.geometry.dispose(); });
+      a.mat.dispose();
+      animalGroup.remove(a.group);
+    });
+    animals = [];
+    S.animals.forEach(function (rec, i) {
+      var built = buildAnimal(rec.kind);
+      var inst = { kind: rec.kind, slot: i, group: built.group, mat: built.mat };
+      placeAnimal(inst);
+      animalGroup.add(inst.group);
+      animals.push(inst);
+    });
+    paintAnimals();
+    applyView();
+    markDirty();
+    save();
+  }
+
+  function addAnimal(kind) {
+    if (!ANIMALS[kind]) return;
+    if (S.animals.length >= ANIMAL_CAP) { status(T.animalMax); return; }
+    S.animals.push({ kind: kind });
+    applyAnimals();
+    status(T.animalAdd);
+  }
+
+  function removeAnimal(i) {
+    if (i < 0 || i >= S.animals.length) return;
+    S.animals.splice(i, 1);
+    applyAnimals();
+  }
+
+  function clearAnimals() {
+    if (!S.animals.length) return;
+    S.animals = [];
+    applyAnimals();
+    status(T.animalCleared);
+  }
+
   var keyLight = new THREE.DirectionalLight(0xfff2df, 2.1);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(2048, 2048);
   keyLight.shadow.bias = -0.0008;
   keyLight.shadow.radius = 2.5;
   var sc = keyLight.shadow.camera;
-  sc.left = -1.7; sc.right = 1.7; sc.top = 2.1; sc.bottom = -0.4; sc.near = 0.4; sc.far = 12;
+  sc.left = -2.6; sc.right = 2.6; sc.top = 2.4; sc.bottom = -0.6; sc.near = 0.4; sc.far = 14;
   keyLight.target.position.set(0, 0.85, 0);
   scene.add(keyLight);
   scene.add(keyLight.target);
@@ -507,6 +667,8 @@
 
   var S = {
     pose: {},
+    fit: true,                 /* 自动贴合开关：关掉之后只有手动点「贴合底座」才对齐 */
+    animals: [],               /* 在场动物（与人体同时存在，上限 ANIMAL_CAP） */
     view: { az: 0, el: 5, dist: 3.7, ortho: false, lock: false },
     light: {
       az: 38, el: 46, key: 2.1, fill: 0.55, rim: 0, shadow: true,
@@ -698,10 +860,13 @@
       Math.abs(joints.kneeL.group.rotation.x) > 0.35;
     var contact;
     if (seated) {
-      /* 骨盆本身（不含腿和上身）的下缘，跟着体型和倾角变，比写死一个偏移量更准，也不会压进凳面 */
+      /* 骨盆 + 两条大腿的下缘：坐下时下肢和座面接触的是这一块，不是骨盆一个点，
+       * 只量骨盆会让大腿压进座面里 */
       figure.updateMatrixWorld(true);
       var hb = new THREE.Box3();
-      joints.hips.group.children.forEach(function (o) { if (o.isMesh) hb.expandByObject(o); });
+      [joints.hips, joints.hipL, joints.hipR].forEach(function (j) {
+        j.group.children.forEach(function (o) { if (o.isMesh) hb.expandByObject(o); });
+      });
       contact = hb.min.y;
     } else {
       contact = new THREE.Box3().setFromObject(figure).min.y;
@@ -710,7 +875,38 @@
     var pose = copyPose(readPose());
     pose.rootY = (pose.rootY || 0) + (top - contact) + 0.006;   /* 留一丝缝，宁可悬一线也不穿模 */
     applyPose(pose, animate !== false);
+    /* 再扫一遍：如果还有零件插进底座里（比如蹲在平台上膝盖戳进台面），
+     * 就抬高到刚好不压为止。只在真的压进去了才动，不改变正常贴合的结果 */
+    var lift = penetrationLift();
+    if (lift > 0.001) {
+      var p2 = copyPose(readPose());
+      p2.rootY += lift;
+      applyPose(p2, false);
+    }
     return true;
+  }
+
+  /* 人体零件与底座实体（地面那张大圆盘不算）之间的穿透量，返回需要抬高多少 */
+  function penetrationLift() {
+    figure.updateMatrixWorld(true);
+    var boxes = [];
+    propMeshes.forEach(function (m) {
+      if (m.geometry.type === 'CircleGeometry') return;
+      var b = new THREE.Box3().setFromObject(m);
+      if (b.max.y > 0.02) boxes.push(b);
+    });
+    if (!boxes.length) return 0;
+    var lift = 0;
+    hitMeshes.forEach(function (m) {
+      var b = new THREE.Box3().setFromObject(m);
+      boxes.forEach(function (p) {
+        var flat = b.min.x < p.max.x && b.max.x > p.min.x && b.min.z < p.max.z && b.max.z > p.min.z;
+        if (flat && b.min.y < p.max.y - 0.004) {
+          lift = Math.max(lift, p.max.y - b.min.y + 0.008);
+        }
+      });
+    });
+    return lift;
   }
 
   function fitBase() {
@@ -720,20 +916,81 @@
     status(T.fitDone);
   }
 
+  /* 一键复原：姿态、体型、底座、背景、光影、视角、动物全部回到新访客的状态 */
+  function resetAll() {
+    if (tween) tween = null;
+    undoStack.length = 0;
+    S.animals = [];
+    applyAnimals();
+    S.view = { az: 0, el: 5, dist: 3.7, ortho: false, lock: false };
+    S.light = {
+      az: 38, el: 46, key: 2.1, fill: 0.55, rim: 0, shadow: true,
+      expo: 1, soft: 2.5, bg: 'cream', ground: true, seat: 'none', gizmo: true
+    };
+    S.fit = true;
+    if (S.body !== 'adult') setBody('adult', true);
+    applyPose(PRESETS.stand, false);
+    buildProp(true, 'none');
+    applyLight();
+    applyView();
+    syncControls();
+    save();
+    status(T.resetDone);
+  }
+
   function applyView() {
     var v = S.view;
     var a = v.az * DEG;
     var e = v.el * DEG;
-    /* 取景跟着体型和整体高度走：小孩不会缩在画面角落，站上凳子也不会把头顶切掉 */
-    var tgt = new THREE.Vector3(0, bodyTop * 0.53 + (figure.position.y || 0) * 0.9, 0);
-    var dist = v.dist * bodyK;
     var dir = new THREE.Vector3(
       Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)
     );
+
+    /* 取景按"当前实际占据的体积"和当前视线方向算：把整组东西的八个角投到相机的
+     * 左右/上下/前后三个方向上，反推出刚好装下的距离。这样坐、蹲、加动物都不会
+     * 出画，转视角也不会突然把侧后方的动物裁掉。 */
+    var box = new THREE.Box3().setFromObject(figure);
+    if (S.animals.length) {
+      var ab = new THREE.Box3().setFromObject(animalGroup);
+      if (isFinite(ab.min.x) && isFinite(ab.min.y)) box.union(ab);
+    }
+    if (!isFinite(box.min.y) || box.max.y < 0.2) {
+      box.setFromCenterAndSize(
+        new THREE.Vector3(0, bodyTop / 2, 0),
+        new THREE.Vector3(0.6, bodyTop, 0.6)
+      );
+    }
+    var ctr = box.getCenter(new THREE.Vector3());
+    var right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir);
+    if (right.lengthSq() < 1e-6) right.set(1, 0, 0);
+    right.normalize();
+    var upv = new THREE.Vector3().crossVectors(dir, right).normalize();
+
+    var maxX = 0.05, maxY = 0.05, maxD = 0;
+    for (var i = 0; i < 8; i++) {
+      var p = new THREE.Vector3(
+        i & 1 ? box.max.x : box.min.x,
+        i & 2 ? box.max.y : box.min.y,
+        i & 4 ? box.max.z : box.min.z
+      ).sub(ctr);
+      maxX = Math.max(maxX, Math.abs(p.dot(right)));
+      maxY = Math.max(maxY, Math.abs(p.dot(upv)));
+      maxD = Math.max(maxD, p.dot(dir));
+    }
+
+    var vf = 32 * DEG;
+    var asp = persp.aspect || 1.6;
+    var tY = Math.tan(vf / 2);
+    var tX = tY * asp;
+    var zoom = (v.dist || 3.7) / 3.7;                      /* 距离滑杆仍然是可以自己推拉的量 */
+    var fitD = Math.max(maxX / tX, maxY / tY) * 1.14 + maxD;
+    var dist = fitD * zoom;
+    var tgt = ctr;
+
     persp.position.copy(tgt).addScaledVector(dir, dist);
     persp.lookAt(tgt);
 
-    var h = dist * 0.60;
+    var h = Math.max(maxY * 2, (maxX * 2) / asp) * 1.14 * zoom;
     var aspect = ortho.userData.aspect || 1;
     ortho.left = (-h * aspect) / 2;
     ortho.right = (h * aspect) / 2;
@@ -794,7 +1051,8 @@
         '<div class="mm-grid" style="margin-top:5px">' +
           '<button class="mm-btn" data-act="mirror">' + T.mirror + '</button>' +
           '<button class="mm-btn" data-act="undo">' + T.undo + '</button>' +
-        '</div></div>' +
+        '</div>' +
+        '<button class="mm-btn mm-wide" data-act="reset" style="margin-top:5px">' + T.reset + '</button></div>' +
       '<div class="mm-card"><h4>' + T.body + '</h4>' +
         '<div class="mm-grid mm-bodies">' + Object.keys(BODIES).map(function (k) {
           return '<button class="mm-btn' + (k === 'adult' ? ' is-on' : '') + '" data-body="' + k + '">' + T['b_' + k] + '</button>';
@@ -844,7 +1102,16 @@
         '<div class="mm-grid mm-props">' + SEATS.map(function (p) {
           return '<button class="mm-btn' + (p === 'none' ? ' is-on' : '') + '" data-seat="' + p + '">' + T['p_' + p] + '</button>';
         }).join('') + '</div>' +
-        '<button class="mm-btn mm-wide" data-act="fit" style="margin-top:5px">' + T.fit + '</button></div>' +
+        '<button class="mm-btn mm-wide" data-act="fit" style="margin-top:5px">' + T.fit + '</button>' +
+        '<label class="mm-check"><input type="checkbox" data-mmfit checked>' + T.fitAuto + '</label></div>' +
+      '<div class="mm-card"><h4>' + T.animals + '</h4>' +
+        '<div class="mm-grid mm-animals">' + Object.keys(ANIMALS).map(function (k) {
+          return '<button class="mm-btn" data-animal="' + k + '">' + T['a_' + k] + '</button>';
+        }).join('') + '</div>' +
+        '<div class="mm-animal-list"></div>' +
+        '<div class="mm-grid" style="margin-top:5px">' +
+          '<button class="mm-btn mm-wide" data-act="clearAnimals">' + T.a_clear + '</button>' +
+        '</div></div>' +
       '<div class="mm-card"><h4>' + T.view + '</h4>' +
         '<div class="mm-grid mm-views">' +
           '<button class="mm-btn is-on" data-view="front">' + T.front + '</button>' +
@@ -943,7 +1210,10 @@
 
   function save() {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({ pose: readPose(), view: S.view, light: S.light, body: S.body }));
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        pose: readPose(), view: S.view, light: S.light, body: S.body,
+        fit: S.fit, animals: S.animals
+      }));
     } catch (e) {}
   }
 
@@ -955,6 +1225,11 @@
       if (d.view) S.view = d.view;
       if (d.light) S.light = d.light;
       if (d.body) S.body = d.body;
+      if (typeof d.fit === 'boolean') S.fit = d.fit;
+      if (Array.isArray(d.animals)) {
+        S.animals = d.animals.filter(function (a) { return a && ANIMALS[a.kind]; })
+          .slice(0, ANIMAL_CAP).map(function (a) { return { kind: a.kind }; });
+      }
       if (d.pose) {
         figure.position.y = d.pose.rootY || 0;
         KEYS.forEach(function (k) {
@@ -1101,6 +1376,7 @@
   var autoTimer = 0;
   function autoAlign(delay) {
     clearTimeout(autoTimer);
+    if (!S.fit) return;                     /* 关掉自动贴合就完全交给「贴合底座」按钮 */
     autoTimer = setTimeout(function tick() {
       /* 姿势还在动画里就等它停下：拿中间帧当依据会把身子"冻"在半跪的状态 */
       if (tween) { autoTimer = setTimeout(tick, 120); return; }
@@ -1179,6 +1455,10 @@
         else status(T.fullHint);
       } else if (act === 'fit') {
         fitBase();
+      } else if (act === 'reset') {
+        resetAll();
+      } else if (act === 'clearAnimals') {
+        clearAnimals();
       } else if (act === 'float') {
         setFloat(!floating);
       }
@@ -1218,7 +1498,31 @@
     autoAlign(120);
   });
 
-  host.querySelectorAll('input[data-axis]').forEach(function (inp) {    inp.addEventListener('pointerdown', function () { pushUndo(); });
+  /* 动物：按加入顺序占一个站位，围在人体两侧（站位错开，方便比比例） */
+  animalBtnBox = host.querySelector('.mm-animal-list');
+  host.querySelector('.mm-animals').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-animal]');
+    if (!b || b.disabled) return;
+    addAnimal(b.getAttribute('data-animal'));
+  });
+  animalBtnBox.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-animal-rm]');
+    if (!b) return;
+    removeAnimal(parseInt(b.getAttribute('data-animal-rm'), 10));
+  });
+
+  /* 自动贴合开关：关掉之后换姿势、换底座都不再自动挪人，只能手动点「贴合底座」 */
+  var fitBox = host.querySelector('input[data-mmfit]');
+  if (fitBox) {
+    fitBox.addEventListener('change', function () {
+      S.fit = fitBox.checked;
+      save();
+      if (S.fit) autoAlign(120);
+    });
+  }
+
+  host.querySelectorAll('input[data-axis]').forEach(function (inp) {
+    inp.addEventListener('pointerdown', function () { pushUndo(); });
     inp.addEventListener('input', function () {
       var axis = parseInt(inp.getAttribute('data-axis'), 10);
       var g = joints[current].group;
@@ -1380,6 +1684,8 @@
     var distInp = host.querySelector('input[data-view="dist"]');
     distInp.value = S.view.dist;
     distInp.nextElementSibling.textContent = S.view.dist.toFixed(1);
+    var fb = host.querySelector('input[data-mmfit]');
+    if (fb) fb.checked = S.fit !== false;
     var orthoBox = host.querySelector('input[data-view="ortho"]');
     if (orthoBox) orthoBox.checked = !!S.view.ortho;
     var lockBox = host.querySelector('input[data-view="lock"]');
@@ -1439,11 +1745,14 @@
   if (S.light.gizmo == null) S.light.gizmo = true;
   if (!bgOf(S.light.bg)) S.light.bg = 'cream';
   if (!S.body) S.body = 'adult';
+  if (S.fit == null) S.fit = true;
+  if (!Array.isArray(S.animals)) S.animals = [];
   /* 存的是别的体型，就按那个体型重建骨架，再把手上的姿态贴回去 */
   if (BODIES[S.body] && S.body !== 'adult') setBody(S.body);
   syncControls();
   paintFloatBtns();
   buildProp(S.light.ground, S.light.seat);
+  applyAnimals();
   badge.textContent = S.view.ortho ? T.ortho : '';
   applyLight();
   resize();
