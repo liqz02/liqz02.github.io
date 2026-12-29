@@ -22,6 +22,11 @@ From the first stroke to shadows on snow, five strands side by side: basics, the
 
 Value no longer comes from a pencil's grey scale but from the ratio of water. Five tones mixed by hand, why a line can stand on its own, the order of outline, texture and wash, the two kinds of time in wet and dry, how space gets saved, the smallest units of orchid and bamboo, and the three levels of copying — the sketch rules rebuilt with another set of tools. All eight are live: *Five Tones of Ink*, *The Line Can Stand Alone*, *Outline, Texture, Wash*, *Wet and Dry*, *Reserved White*, *Orchid and Bamboo*, *Copying an Old Master*, *One Tree, Twice*.
 
+### Reading Pictures (single works · 1 live)
+[Enter the reading section](/masterworks/)
+
+The other way round: one painting per piece, taken apart to show how it got finished. Always six parts — conclusion, the problem it solved, three pieces of evidence, what I can steal, what it leaves out, which painting is next. Public-domain works only, with artist, title, date and collection in the caption. Live now: Dürer, *Praying Hands*.
+
 ### Colour & Body (oil and acrylic · first 7 lessons in preparation)
 [Enter the oil section](/oil/)
 

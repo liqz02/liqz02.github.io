@@ -1,0 +1,40 @@
+---
+title: "Reading Pictures: One Painting at a Time"
+date: 2026-12-23 11:40:00
+lang: en
+permalink: masterworks/
+author: liqz02
+---
+
+[← Back to Traditional Art](/traditional-art/)
+
+The other sub-sections teach you how to draw. This one turns it round: **take a finished painting and take apart how it got finished.**
+
+No biographies, no movements, no symbols explained. Each piece does six things: one-line conclusion, the problem it solved, three pieces of evidence, what I can steal, what it deliberately leaves out, which painting is next. Public-domain works only, with artist, title, date and collection in the caption.
+
+One painting per piece. Draw a sheet the same day; it beats reading three.
+
+## Published
+
+- [Dürer, Praying Hands: the middle tone is not drawn](/2027/01/06/read-durer-hands/)
+
+## Planned (ten)
+
+1. **Dürer, *Praying Hands*** — how structure lines settled a hand five hundred years early (published)
+2. **Leonardo, drapery studies** — the three directions a fold can take
+3. **Rembrandt's drawings** — one lit edge does the whole volume
+4. **Millet's studies for *The Gleaners*** — three figures on one diagonal
+5. **Hokusai, *The Great Wave*** — the layer and the drive of water
+6. **Van Gogh's drawings** — dot and line density instead of shading
+7. **Seurat in conté** — the blackest black is the paper's tooth
+8. **Kollwitz's self-portraits** — what a face has left when the darks are pushed to the limit
+9. **Morandi's bottles** — why grey can hold a form
+10. **Qi Baishi's shrimp** — five tones of ink doing the work of volume
+
+## How to read one
+
+Read the conclusion, then step back a metre and look for the three pieces of evidence yourself before reading on. Only when all three land have you read it.
+
+## Interfaces with the other sub-sections
+
+Reading pictures is reading someone else's judgement; the handwork still belongs to each medium: pencil in [Pencil and Charcoal](/sketch/), ink in [Ink & Brush](/ink/), colour in [Colour & Body](/oil/).
