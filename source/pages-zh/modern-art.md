@@ -57,6 +57,7 @@ author: liqz02
 - [接单与报价：一张插画从询价到交付](/2026/12/28/commissions-and-quotes/)
 - [旧稿整理：把三年前的图重新整理成可用素材](/2026/12/28/old-work-reorganised/)
 - [季节与植被：同一条路在四季里怎么变](/2026/12/28/seasons-and-planting/)
+- [动态分镜：给静态分镜配上时间](/2026/12/28/animatic-timing/)
 
 ## 另一条线
 

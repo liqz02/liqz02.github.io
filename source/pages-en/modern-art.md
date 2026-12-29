@@ -57,6 +57,7 @@ Drawn with a mouse but never got it right: read the sections on pressure and lay
 - [Commissions and Quotes: One Illustration from Enquiry to Delivery](/2026/12/28/commissions-and-quotes/)
 - [Old Work, Reorganised: Turning Three-Year-Old Drawings into Usable Material](/2026/12/28/old-work-reorganised/)
 - [Seasons and Planting: How One Road Changes Across Four Seasons](/2026/12/28/seasons-and-planting/)
+- [Animatic: Giving a Static Board a Sense of Time](/2026/12/28/animatic-timing/)
 
 ## The other lines
 
