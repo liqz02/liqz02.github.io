@@ -19,10 +19,24 @@ hexo.extend.injector.register(
     'border:1px solid rgba(0,0,0,.07);box-shadow:0 10px 28px rgba(0,0,0,.13)}',
     'ul.m-pc ul.list-v>li>a{white-space:nowrap}',
     '.menu-phone ul.list-v{min-width:170px;border:1px solid rgba(0,0,0,.07)}',
-    /* 主题只在 500px 以下才切成汉堡菜单，8 项横排实测约 910px 宽（含内边距），
-     * 再加上 logo 与搜索框，实测窄于约 1180px 就会溢出容器右侧。这里把
-     * 切换点上提到 1180px。汉堡菜单里子菜单不再靠 hover 飞出，直接缩进展开。 */
-    '@media (max-width:1180px){',
+    /* 宽屏一行到底：主题默认把搜索框塞在 logo 和导航之间（logo 贴左、导航贴右、
+     * 搜索框孤零零落在中段），三截看着散。这里改成「站名 + 导航」贴左连成一簇、
+     * 搜索框单独靠右当成工具位：站名 导航 ... 搜索。项内边距从 8px 收到 7px 腾位置。 */
+    '@media (min-width:1261px){',
+    '#wrapper .nav-main{justify-content:flex-start}',
+    '#wrapper .nav-main .menu{order:0;margin:0 0 0 10px}',
+    '#wrapper .nav-main .m_search{order:0;margin-left:auto;margin-right:0;width:140px;min-width:140px}',
+    '.l_header .menu>ul>li>a{padding:0 7px}',
+    '}',
+    /* 501px 以上搜索框本身就是可见的，右上角那个放大镜图标（主题为小屏做的覆盖式搜索）
+     * 就重复了；收起来，右角只留「菜单」一个按钮。 */
+    '@media (min-width:501px){',
+    '#wrapper .nav-main .switcher li:has(>a.s-search){display:none}',
+    '}',
+    /* 主题只在 500px 以下才切成汉堡菜单，站名+导航+搜索框一整条实测窄于约 1260px
+     * 就会顶到边。这里把切换点上提到 1260px。汉堡菜单里子菜单不再靠 hover
+     * 飞出，直接缩进展开。 */
+    '@media (max-width:1260px){',
     '.l_header .menu{display:none!important}',
     '.l_header ul.switcher.m-phone{display:flex!important}',
     '.menu-phone{display:block!important}',
