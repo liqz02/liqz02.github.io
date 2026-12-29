@@ -30,10 +30,19 @@ Ten minutes, three moves, one sheet — a complete loop of looking.
 
 - **Joint tree and sliders.** Each row on the left is a joint, hanging from the pelvis down to the ankles. Select one and the three sliders on the right are its bend, twist and swing, to the exact degree — use them when dragging will not land.
 - **Drag the model directly.** Press and drag any part: it rotates as if you were pushing it, further drag means more rotation. `Ctrl+Z` puts one step back.
-- **Shadow on the floor.** The shadow is the evidence of contact: whether the foot is planted, whether the body floats. It reads faster than the legs do.
+- **Shadow on the floor.** The shadow is the evidence of contact: whether the foot is planted, whether the body floats. It reads faster than the legs do. Add the *Floor* base first, or the shadow has nowhere to land.
 - **Orthographic against perspective.** Use orthographic to measure head units and find the axis of symmetry; use perspective for actions with depth and for foreshortened hands and feet. They are two different looking tasks, not two styles.
 - **Paper tone and dark room.** White, cream, grey, dark. The darker the field, the more the lit planes jump — for the sketch exercise of "catch the brightest patch", use the dark one.
+- **Float it.** Press Alt+F and the whole workspace lifts over the page while the page dims behind it, so all three columns fit on a laptop at 90–100% zoom. Alt+F again, Esc, or a click on the dimmed page puts it back.
 - **Save PNG.** Once the pose and light are right, click *Save PNG* and you get a reference image with no interface on it: print it beside your paper, or drop it next to your canvas.
+
+## Base and backdrop
+
+The default is **empty**: no floor, no stand, the figure simply hangs in the backdrop — the cleanest field for mass and light. When you need to judge whether a foot is planted or where the weight sits, add one piece from *Base*: floor, stool, chair, stairs, platform, plinth. Sit on the stool or chair, put a single-leg stand on the stairs, raise the model onto the plinth for a head study.
+
+Six backdrops: white, cream, grey and dark, plus a studio gradient and a cyclorama. The gradient is bright in the middle and falls off at the edges — the closest thing to a lit photographic backdrop. The cyclorama wraps a wall all the way round, so turning to the side or the back never shows an edge.
+
+Everything about the light lives in one card. **Azimuth and height** set where the light is thrown from — which way the shadow falls, where the terminator lands. Key, fill and rim set the strength of the three lamps. **Brightness** is overall exposure, 0.35× to 2×; pull it to 0.7 for a cold night study. **Shadow soft** sets how wide the penumbra is: softer reads as overcast and bounced. Push azimuth to about 150° and drop the brightness, keep one lit plane only, and you have the cheapest black-and-white sketch there is.
 
 ## Why a mannequin and not a photograph
 

@@ -276,6 +276,22 @@
   margin-top: 2px;
 }
 
+#mm .mm-sub {
+  margin: 7px 0 3px;
+  color: #8b8577;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+}
+
+#mm .mm-props {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+#mm .mm-props .mm-btn {
+  font-size: 11.5px;
+  padding: 5px 4px;
+}
+
 #mm .mm-swatch {
   flex: 1;
   height: 22px;
@@ -330,6 +346,87 @@
   margin: 0;
   padding: 18px;
   color: #8c3b1f;
+}
+
+/* ---------- 浮动工作区：页面虚化、工具钉在视口上 ---------- */
+#mm.mm-float {
+  position: fixed;
+  inset: max(14px, 4vh) max(14px, 4vw);
+  z-index: 9995;
+  margin: 0;
+  height: auto;
+  grid-template-rows: minmax(0, 1fr);
+  box-shadow: 0 26px 80px rgba(20, 18, 14, 0.42);
+  overflow: hidden;
+}
+
+#mm.mm-float .mm-joints-card {
+  height: 100%;
+}
+
+#mm.mm-float .mm-stage {
+  height: 100%;
+  min-height: 0;
+}
+
+#mm.mm-float .mm-panel {
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.mm-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: rgba(26, 23, 18, 0.40);
+  -webkit-backdrop-filter: blur(6px) saturate(0.92);
+  backdrop-filter: blur(6px) saturate(0.92);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+.mm-veil.is-on {
+  opacity: 1;
+  visibility: visible;
+  cursor: zoom-out;
+}
+
+/* 浮动期间锁页面滚动，退出自动恢复 */
+html.mm-lock,
+html.mm-lock body {
+  overflow: hidden !important;
+}
+
+/* 浮动时右下角的语言切换会被压住，先让位，退出后回来 */
+html.mm-lock .hexo-lang-switch {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+@media (max-width: 900px) {
+  #mm.mm-float {
+    inset: 8px;
+    overflow-y: auto;
+    align-content: start;
+    grid-auto-rows: auto;
+  }
+
+  #mm.mm-float .mm-stage {
+    height: 52vh;
+    min-height: 260px;
+  }
+
+  #mm.mm-float .mm-panel {
+    overflow: visible;
+  }
+}
+
+@media (max-height: 720px) {
+  #mm.mm-float .mm-stage {
+    min-height: 340px;
+  }
 }
 
 /* ---------- 窄容器：单列（由脚本按容器宽度加 .mm-narrow） ---------- */

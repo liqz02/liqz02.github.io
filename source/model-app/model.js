@@ -25,9 +25,15 @@
         stand: '站立', walk: '行走', sit: '坐姿', reach: '抬手', crouch: '弓身', shift: '重心',
         axisX: 'X 前后', axisY: 'Y 扭转', axisZ: 'Z 侧摆',
         az: '方位', el: '高度', key: '主光', fill: '补光', rim: '轮廓光', shadow: '投影',
+        expo: '亮度', soft: '阴影柔', bgLabel: '背景',
         bg: '背景', front: '正面', side: '侧面', back: '背面', quarter: '三分四',
         ortho: '正交', dist: '距离', lock: '锁视角', save: '保存 PNG', full: '全屏',
-        hintOrbit: '拖动空白处转视角 · 拖动模型摆姿势 · 滚轮缩放',
+        float: '浮动工作区 (Alt+F)',
+        prop: '底座', p_none: '空旷', p_floor: '地面', p_stool: '凳', p_chair: '椅',
+        p_stairs: '台阶', p_platform: '平台', p_cylinder: '圆柱台',
+        floatOn: '工作区已浮起，页面已虚化 · Esc 返回',
+        floatOff: '已回到页面内',
+        hintOrbit: '拖动空白处转视角 · 拖动模型摆姿势 · 滚轮缩放 · Alt+F 浮起',
         hintPose: '正在摆：{name} —— 拖动即旋转，Esc 取消选中',
         selected: '已选中', undoDone: '已撤销一步', zeroDone: '已归零',
         mirrored: '已左右镜像', saved: '参考图已导出', noUndo: '没有可撤销的操作',
@@ -48,9 +54,15 @@
         stand: 'Stand', walk: 'Walk', sit: 'Sit', reach: 'Reach', crouch: 'Crouch', shift: 'Weight',
         axisX: 'X bend', axisY: 'Y twist', axisZ: 'Z swing',
         az: 'Azimuth', el: 'Height', key: 'Key', fill: 'Fill', rim: 'Rim', shadow: 'Shadow',
+        expo: 'Brightness', soft: 'Shadow soft', bgLabel: 'Backdrop',
         bg: 'Paper', front: 'Front', side: 'Side', back: 'Back', quarter: '3/4',
         ortho: 'Ortho', dist: 'Distance', lock: 'Lock view', save: 'Save PNG', full: 'Fullscreen',
-        hintOrbit: 'Drag the empty space to orbit · drag the figure to pose · wheel to zoom',
+        float: 'Float workspace (Alt+F)',
+        prop: 'Base', p_none: 'Empty', p_floor: 'Floor', p_stool: 'Stool', p_chair: 'Chair',
+        p_stairs: 'Stairs', p_platform: 'Platform', p_cylinder: 'Plinth',
+        floatOn: 'Workspace floated, page dimmed — Esc to return',
+        floatOff: 'Back in the page',
+        hintOrbit: 'Drag the empty space to orbit · drag the figure to pose · wheel to zoom · Alt+F to float',
         hintPose: 'Posing {name} — drag to rotate, Esc to deselect',
         selected: 'Selected', undoDone: 'Undone', zeroDone: 'Zeroed',
         mirrored: 'Mirrored', saved: 'Reference PNG exported', noUndo: 'Nothing to undo',
@@ -195,12 +207,18 @@
     }
   };
 
+  /* 背景款式：前四档纯色，第五档是影棚渐变，第六档是环幕（三面围起来的背幕） */
   var BG = [
-    { key: 'white', bg: 0xffffff, ground: 0xf2eee6, css: '#ffffff' },
-    { key: 'cream', bg: 0xf6efe2, ground: 0xe8e0cf, css: '#f6efe2' },
-    { key: 'grey', bg: 0xcfc9bc, ground: 0xbfb9ac, css: '#cfc9bc' },
-    { key: 'dark', bg: 0x2a2724, ground: 0x35312c, css: '#2a2724' }
+    { key: 'white', bg: 0xffffff, ground: 0xf2eee6, css: '#ffffff', flat: true },
+    { key: 'cream', bg: 0xf6efe2, ground: 0xe8e0cf, css: '#f6efe2', flat: true },
+    { key: 'grey', bg: 0xcfc9bc, ground: 0xbfb9ac, css: '#cfc9bc', flat: true },
+    { key: 'dark', bg: 0x2a2724, ground: 0x35312c, css: '#2a2724', flat: true },
+    { key: 'grad', bg: 0xece5d6, ground: 0xe4dccc, css: 'radial-gradient(circle at 50% 38%, #fffdf8, #f3ecdd 58%, #d5cdbd)', grad: true },
+    { key: 'wall', bg: 0xf1ebde, ground: 0xe6dfd0, wallTone: 0xe4ddcd, css: 'linear-gradient(#f4eee1 0 55%, #cfc7b6 55% 100%)', wall: true }
   ];
+
+  /* 底座：默认「无」，就是完全空旷；其余都是自己加的，按需要选 */
+  var PROPS = ['none', 'floor', 'stool', 'chair', 'stairs', 'platform', 'cylinder'];
 
   /* ---------------- 场景 ---------------- */
 
@@ -261,13 +279,82 @@
 
   buildFigure(0xded5c4);
 
-  var ground = new THREE.Mesh(
-    new THREE.CircleGeometry(30, 72),
-    new THREE.MeshStandardMaterial({ color: 0xe8e0cf, roughness: 1, metalness: 0 })
-  );
-  ground.rotation.x = -Math.PI / 2;
-  ground.receiveShadow = true;
-  scene.add(ground);
+  /* 道具（底座）与环幕：默认都不建，只有选了才挂上来 */
+  var propGroup = new THREE.Group();
+  scene.add(propGroup);
+  var propMeshes = [];
+  var wallMesh = null;
+  var propMat = new THREE.MeshStandardMaterial({ color: 0xc4b6a0, roughness: 0.86, metalness: 0.02 });
+
+  function pBox(w, h, d, x, y, z) {
+    var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), propMat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    return m;
+  }
+
+  function pCyl(rt, rb, h, x, y, z) {
+    var m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 24), propMat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    return m;
+  }
+
+  function leg(x, z, topY) {
+    return pCyl(0.017, 0.021, topY, x, topY / 2, z);
+  }
+
+  function buildProp(key) {
+    propMeshes.forEach(function (m) { m.geometry.dispose(); propGroup.remove(m); });
+    propMeshes = [];
+    var add = function (m) { propMeshes.push(m); propGroup.add(m); };
+
+    if (key === 'floor') {
+      var floor = new THREE.Mesh(new THREE.CircleGeometry(30, 72), new THREE.MeshStandardMaterial({
+        color: 0xe8e0cf, roughness: 1, metalness: 0
+      }));
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      add(floor);
+    } else if (key === 'stool') {
+      add(pCyl(0.19, 0.19, 0.05, 0, 0.515, 0));
+      [[0.12, 0.12], [-0.12, 0.12], [0.12, -0.12], [-0.12, -0.12]].forEach(function (p) {
+        add(leg(p[0], p[1], 0.49));
+      });
+    } else if (key === 'chair') {
+      add(pBox(0.42, 0.05, 0.4, 0, 0.515, 0));
+      add(pBox(0.42, 0.4, 0.045, 0, 0.73, -0.18));
+      [[0.17, 0.16], [-0.17, 0.16], [0.17, -0.16], [-0.17, -0.16]].forEach(function (p) {
+        add(leg(p[0], p[1], 0.49));
+      });
+    } else if (key === 'stairs') {
+      for (var i = 0; i < 3; i++) {
+        var h = 0.16 * (i + 1);
+        add(pBox(0.92, h, 0.34, 0, h / 2, -0.34 * i - 0.17));
+      }
+    } else if (key === 'platform') {
+      add(pBox(0.94, 0.18, 0.94, 0, 0.09, 0));
+    } else if (key === 'cylinder') {
+      add(pCyl(0.34, 0.36, 0.46, 0, 0.23, 0));
+    }
+    markDirty();
+  }
+
+  function buildWall() {
+    if (wallMesh) return wallMesh;
+    /* 背幕用不受光的基础材质：像无缝纸，亮度恒定，不会因为光打不到而变成一块脏灰 */
+    var m = new THREE.Mesh(
+      new THREE.CylinderGeometry(7.5, 7.5, 9, 48, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xe4ddcd, side: THREE.BackSide })
+    );
+    m.position.y = 3.4;
+    wallMesh = m;
+    scene.add(m);
+    return m;
+  }
+
   scene.add(figure);
 
   var keyLight = new THREE.DirectionalLight(0xfff2df, 2.1);
@@ -295,7 +382,10 @@
   var S = {
     pose: {},
     view: { az: 0, el: 5, dist: 3.7, ortho: false, lock: false },
-    light: { az: 38, el: 46, key: 2.1, fill: 0.55, rim: 0, shadow: true, bg: 'cream' }
+    light: {
+      az: 38, el: 46, key: 2.1, fill: 0.55, rim: 0, shadow: true,
+      expo: 1, soft: 2.5, bg: 'cream', prop: 'none'
+    }
   };
   var current = 'hips';
   var undoStack = [];
@@ -380,32 +470,75 @@
     if (!sc.fog) sc.fog = new THREE.Fog(hex, 4.6, 11);
     sc.fog.color.setHex(hex);
   }
+
+  /* 影棚渐变背景：现画一张径向渐变的贴图，不引外部图片 */
+  var gradTex = null;
+  function gradTexture() {
+    if (gradTex) return gradTex;
+    var c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    var rg = g.createRadialGradient(128, 92, 8, 128, 128, 190);
+    rg.addColorStop(0, '#fffdf8');
+    rg.addColorStop(0.55, '#f3ecdd');
+    rg.addColorStop(1, '#cfc6b4');
+    g.fillStyle = rg;
+    g.fillRect(0, 0, 256, 256);
+    gradTex = new THREE.CanvasTexture(c);
+    if ('encoding' in gradTex && THREE.sRGBEncoding) gradTex.encoding = THREE.sRGBEncoding;
+    return gradTex;
+  }
+
   function applyLight() {
     var L = S.light;
     var a = L.az * DEG;
     var e = L.el * DEG;
     var r = 5;
+    var k = L.expo == null ? 1 : L.expo;
     keyLight.position.set(Math.sin(a) * Math.cos(e) * r, Math.sin(e) * r, Math.cos(a) * Math.cos(e) * r);
-    keyLight.intensity = L.key;
+    keyLight.intensity = L.key * k;
     keyLight.castShadow = !!L.shadow;
+    keyLight.shadow.radius = L.soft == null ? 2.5 : L.soft;
 
     var fa = a + Math.PI * 0.92;
     fillLight.position.set(Math.sin(fa) * 2.6, 1.7, Math.cos(fa) * 2.6);
-    fillLight.intensity = L.fill;
+    fillLight.intensity = L.fill * k;
 
     var ra = a + Math.PI * 1.06;
     rimLight.position.set(Math.sin(ra) * 3.2, 1.4, Math.cos(ra) * 3.2);
-    rimLight.intensity = L.rim;
+    rimLight.intensity = L.rim * k;
 
+    ambLight.intensity = 0.34 * k;
+
+    /* 背景：纯色四档 / 渐变 / 环幕 */
     var b = bgOf(L.bg);
-    scene.background = new THREE.Color(b.bg);
-    ground.material.color.setHex(b.ground);
-    ground.visible = true;
-    /* 地面是有限大的圆盘，视角接近水平时它的远端边缘会在地平线附近露出来，
-       看起来像"台面边缘"。加一层与背景同色的雾，让远端地面淡进背景，边界就消失了。
-       雾的起点放在模型之外（模型到相机约 3.0~4.4），不会染到木偶本身。 */
-    setFog(scene, b.bg);
+    if (b.grad) {
+      scene.background = gradTexture();
+    } else {
+      scene.background = new THREE.Color(b.bg);
+    }
+    if (b.wall) {
+      buildWall().visible = true;
+      wallMesh.material.color.setHex(b.wallTone || 0xe4ddcd);
+    } else if (wallMesh) {
+      wallMesh.visible = false;
+    }
+
+    /* 雾只和地面有关：默认「空旷」没有地面，就不需要雾；有地面时远端淡进背景 */
+    if (L.prop === 'floor') setFog(scene, b.grad || b.wall ? b.ground : b.bg);
+    else scene.fog = null;
+
+    propMeshes.forEach(function (m) {
+      if (m.geometry.type === 'CircleGeometry') m.material.color.setHex(b.ground);
+    });
+
     markDirty();
+  }
+
+  function applyProp() {
+    buildProp(S.light.prop);
+    applyLight();
+    save();
   }
 
   function applyView() {
@@ -504,10 +637,19 @@
           '<input type="range" data-light="fill" min="0" max="2" step="0.05" value="0.55"><output>0.55</output></div>' +
         '<div class="mm-row"><label>' + T.rim + '</label>' +
           '<input type="range" data-light="rim" min="0" max="2" step="0.05" value="0"><output>0</output></div>' +
+        '<div class="mm-row"><label>' + T.expo + '</label>' +
+          '<input type="range" data-light="expo" min="0.35" max="2" step="0.05" value="1"><output>1</output></div>' +
+        '<div class="mm-row"><label>' + T.soft + '</label>' +
+          '<input type="range" data-light="soft" min="0" max="8" step="0.5" value="2.5"><output>2.5</output></div>' +
         '<label class="mm-check"><input type="checkbox" data-light="shadow" checked>' + T.shadow + '</label>' +
+        '<div class="mm-sub">' + T.bgLabel + '</div>' +
         '<div class="mm-swatches">' + BG.map(function (b) {
           return '<button class="mm-swatch' + (b.key === 'cream' ? ' is-on' : '') +
             '" data-bg="' + b.key + '" style="background:' + b.css + '" aria-label="' + b.key + '"></button>';
+        }).join('') + '</div></div>' +
+      '<div class="mm-card"><h4>' + T.prop + '</h4>' +
+        '<div class="mm-grid mm-props">' + PROPS.map(function (p) {
+          return '<button class="mm-btn' + (p === 'none' ? ' is-on' : '') + '" data-prop="' + p + '">' + T['p_' + p] + '</button>';
         }).join('') + '</div></div>' +
       '<div class="mm-card"><h4>' + T.view + '</h4>' +
         '<div class="mm-grid mm-views">' +
@@ -525,6 +667,7 @@
         '<div class="mm-grid">' +
           '<button class="mm-btn" data-act="save">' + T.save + '</button>' +
           '<button class="mm-btn" data-act="full">' + T.full + '</button>' +
+          '<button class="mm-btn mm-wide" data-act="float">' + T.float + '</button>' +
         '</div></div>' +
     '</aside>';
 
@@ -787,6 +930,8 @@
         if (document.fullscreenElement) document.exitFullscreen();
         else if (stage.requestFullscreen) stage.requestFullscreen();
         else status(T.fullHint);
+      } else if (act === 'float') {
+        setFloat(!floating);
       }
       return;
     }
@@ -802,8 +947,17 @@
     }
   });
 
-  host.querySelectorAll('input[data-axis]').forEach(function (inp) {
-    inp.addEventListener('pointerdown', function () { pushUndo(); });
+  host.querySelector('.mm-props').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-prop]');
+    if (!b) return;
+    S.light.prop = b.getAttribute('data-prop');
+    Array.prototype.forEach.call(host.querySelectorAll('[data-prop]'), function (x) {
+      x.classList.toggle('is-on', x === b);
+    });
+    applyProp();
+  });
+
+  host.querySelectorAll('input[data-axis]').forEach(function (inp) {    inp.addEventListener('pointerdown', function () { pushUndo(); });
     inp.addEventListener('input', function () {
       var axis = parseInt(inp.getAttribute('data-axis'), 10);
       var g = joints[current].group;
@@ -866,7 +1020,101 @@
     });
   });
 
+  /* ---------------- 浮动工作区：页面虚化、工具钉在视口上 ----------------
+   * 和站内画布用的是同一套做法：浮动时把 #mm 挪到 body 下，让 fixed 定位不受祖先容器影响；
+   * 退出时插回原来的位置，导航、语言切换、页面滚动都原样恢复。
+   * 快捷键 Alt+F 切换，Esc 退出；焦点在滑杆上也不拦截，只在没在输入框里时响应。
+   */
+  var floating = false;
+  var homeParent = null;
+  var homeNext = null;
+  var floatBtns = host.querySelectorAll('[data-act="float"]');
+
+  var veil = document.createElement('div');
+  veil.className = 'mm-veil';
+  veil.setAttribute('aria-hidden', 'true');
+  veil.addEventListener('click', function () { setFloat(false); });
+  document.body.appendChild(veil);
+
+  function paintFloatBtns() {
+    Array.prototype.forEach.call(floatBtns, function (b) {
+      b.classList.toggle('is-on', floating);
+      b.textContent = (floating ? T.floatOff : T.float);
+    });
+  }
+
+  function setFloat(on) {
+    on = !!on;
+    if (on === floating) return;
+    floating = on;
+
+    if (on) {
+      homeParent = host.parentNode;
+      homeNext = host.nextSibling;
+      document.body.appendChild(host);
+      host.classList.remove('mm-narrow');
+      host.classList.add('mm-float');
+      veil.classList.add('is-on');
+      document.documentElement.classList.add('mm-lock');
+      status(T.floatOn);
+    } else {
+      host.classList.remove('mm-float');
+      veil.classList.remove('is-on');
+      document.documentElement.classList.remove('mm-lock');
+      if (homeParent) homeParent.insertBefore(host, homeNext || null);
+      status(T.floatOff);
+    }
+    paintFloatBtns();
+    resize();
+    /* 浮动前后画布尺寸变了，等一帧再算一次，避免刚展开时按旧尺寸渲染 */
+    setTimeout(function () { resize(); markDirty(); }, 60);
+  }
+
+  /* 从本地存的光/视角恢复之后，把面板上的控件也对齐 */
+  function syncControls() {
+    var L = S.light;
+    Array.prototype.forEach.call(host.querySelectorAll('input[data-light]'), function (inp) {
+      var key = inp.getAttribute('data-light');
+      if (inp.type === 'checkbox') {
+        inp.checked = !!L[key];
+        return;
+      }
+      if (L[key] == null) return;
+      inp.value = L[key];
+      inp.nextElementSibling.textContent = (key === 'az' || key === 'el')
+        ? Math.round(L[key]) + '°'
+        : (Math.round(L[key] * 100) / 100).toString();
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-bg]'), function (x) {
+      x.classList.toggle('is-on', x.getAttribute('data-bg') === L.bg);
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-prop]'), function (x) {
+      x.classList.toggle('is-on', x.getAttribute('data-prop') === (L.prop || 'none'));
+    });
+    var distInp = host.querySelector('input[data-view="dist"]');
+    distInp.value = S.view.dist;
+    distInp.nextElementSibling.textContent = S.view.dist.toFixed(1);
+    var orthoBox = host.querySelector('input[data-view="ortho"]');
+    if (orthoBox) orthoBox.checked = !!S.view.ortho;
+    var lockBox = host.querySelector('input[data-view="lock"]');
+    if (lockBox) lockBox.checked = !!S.view.lock;
+  }
+
   document.addEventListener('keydown', function (ev) {
+    var key = (ev.key || '').toLowerCase();
+
+    /* 浮起 / 退出：任何焦点下都响应，Esc 只在自己浮着的时候接管 */
+    if (ev.altKey && key === 'f') {
+      ev.preventDefault();
+      setFloat(!floating);
+      return;
+    }
+    if (key === 'escape' && floating) {
+      ev.preventDefault();
+      setFloat(false);
+      return;
+    }
+
     if (ev.key === 'Escape' && ptr.mode === 'pose') {
       endPointer();
       hintEl.textContent = T.hintOrbit;
@@ -889,6 +1137,13 @@
   /* ---------------- 启动 ---------------- */
 
   var had = restore();
+  /* 老版本存的数据没有这几个字段，补默认值 */
+  if (S.light.expo == null) S.light.expo = 1;
+  if (S.light.soft == null) S.light.soft = 2.5;
+  if (PROPS.indexOf(S.light.prop) < 0) S.light.prop = 'none';
+  if (!bgOf(S.light.bg)) S.light.bg = 'cream';
+  syncControls();
+  buildProp(S.light.prop);
   badge.textContent = S.view.ortho ? T.ortho : '';
   applyLight();
   resize();
