@@ -1,0 +1,49 @@
+---
+title: "Pose a Figure: A Drawing Mannequin in the Browser"
+date: 2026-12-28 10:00:00
+lang: en
+permalink: model/
+author: liqz02
+sidebar: false
+---
+
+The hardest part of drawing people is not detail; it is pose and light. With no model to look at you invent from memory, and invented shoulders are always level and invented light always comes from dead ahead. So the mannequin now lives on this site: a wooden figure you can pose freely, with light you can move, raise and soften — turn it a few degrees and you have a new reference.
+
+Everything below runs live in your browser. Nothing is uploaded, and no model file is downloaded.
+
+<div class="dp-wide">
+<div id="mm"></div>
+</div>
+<link rel="stylesheet" href="__ASSET_ROOT__model-app/model.css">
+<script src="__ASSET_ROOT__model-app/vendor/three.min.js"></script>
+<script src="__ASSET_ROOT__model-app/model.js"></script>
+
+## The first ten minutes
+
+1. **Pose an uneven stance.** Click *Weight*: the shoulder line and the hip line tilt against each other. Standing weight always falls on one leg, and those two lines disagree — that single fact keeps a figure alive, and it comes before any anatomy.
+2. **Move the key light up and to the side.** Put azimuth near 40° and height near 45°, then watch where the terminator lands: across the bridge of the nose, under the cheekbone, around the collarbone. How much of the figure is in shadow is the tone of your whole drawing.
+3. **Switch to 3/4 with orthographic on, and draw only the outline.** Orthographic has no near-large far-small, so proportions cannot lie. Measure the silhouette and the head-to-body ratio there, then go back to perspective for detail.
+
+Ten minutes, three moves, one sheet — a complete loop of looking.
+
+## Going a little further
+
+- **Joint tree and sliders.** Each row on the left is a joint, hanging from the pelvis down to the ankles. Select one and the three sliders on the right are its bend, twist and swing, to the exact degree — use them when dragging will not land.
+- **Drag the model directly.** Press and drag any part: it rotates as if you were pushing it, further drag means more rotation. `Ctrl+Z` puts one step back.
+- **Shadow on the floor.** The shadow is the evidence of contact: whether the foot is planted, whether the body floats. It reads faster than the legs do.
+- **Orthographic against perspective.** Use orthographic to measure head units and find the axis of symmetry; use perspective for actions with depth and for foreshortened hands and feet. They are two different looking tasks, not two styles.
+- **Paper tone and dark room.** White, cream, grey, dark. The darker the field, the more the lit planes jump — for the sketch exercise of "catch the brightest patch", use the dark one.
+- **Save PNG.** Once the pose and light are right, click *Save PNG* and you get a reference image with no interface on it: print it beside your paper, or drop it next to your canvas.
+
+## Why a mannequin and not a photograph
+
+A photograph hands you folds, muscle, skin highlight — and at the start those details cover exactly what you need to judge: the direction of masses, the boundary of light, where the weight sits. The mannequin has one colour and nothing but cylinders and balls, so what remains in view is proportion and light. Get those right first and detail has somewhere to sit.
+
+Its limits are worth stating: a mannequin will not teach you how muscle connects, how fingers curl naturally, or how cloth breaks. That comes from anatomy, from copying, from drawing people. It solves one thing only — **a model that never tires, never moves and does exactly what you say**, so the gap between "I want to draw this pose" and "I have nobody to draw" closes.
+
+## Keep going
+
+- [Figure drawing](/sketch/) — head units, feature placement, shoulder-to-hip relationship, all practised on a face with no expression.
+- [Traditional Art](/traditional-art/) — the whole door into line, perspective, structure and texture.
+- [Form and space](/sketch/) — get the cylinder, sphere and box right; every limb on this mannequin is made of those three.
+- When you want free drawing on screen instead, go to the [sketchpad](/paint/).

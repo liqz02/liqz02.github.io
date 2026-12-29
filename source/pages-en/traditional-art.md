@@ -10,6 +10,8 @@ Every drawing lesson lives here, split into sub-sections by **medium**. Each sub
 
 It is kept strictly apart from Everyday Innovation: **this side solves how to draw what you see accurately, that side solves whether the waste around you can become something usable.** Both are handwork, but the aims differ — drawing asks for observation and judgement, craft asks for material and patience.
 
+When you need a model and have none, the site has a [posable figure](/model/): a wooden mannequin you can put into any pose, with light you can move and raise — turn it and you have a new reference. Every lesson below that asks you to draw a person can use it.
+
 ## Sub-sections
 
 ### Pencil and Charcoal (sketching · 48 lessons · complete run)
@@ -49,3 +51,5 @@ To make physical objects and turn old newspaper and cardboard into something usa
 ## How to use this section
 
 Each lesson solves one core problem, and the title names it. Don't read five at once: read one, then draw a sheet the same day, or it doesn't count. Revisit the self-check list after drawing — it reads very differently then.
+
+On the days you have nobody to sit for a figure lesson, pose the [mannequin here](/model/): weight first, then the key light up and to the side, and come back to the checklist when the sheet is done.

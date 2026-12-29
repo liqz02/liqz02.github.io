@@ -1,0 +1,901 @@
+/* 站内人体模特（3D，可摆姿势 + 可调光影）
+ *
+ * 设计要点
+ *   1. 模型是纯粹的"木偶人"：全部由球、圆柱、方块拼成，没有贴图也没有外部模型文件，
+ *      因此能离线打开，也不需要任何加载等待。
+ *   2. 一个关节一组，按父级挂在链上；旋转是父级带动子级的 FK，和真实的木偶一样。
+ *   3. 摆姿势两种方式：直接在模型上拖动（相当于抓住那个部位推），
+ *      或者选中关节后用 X/Y/Z 三个滑杆精确输入角度。
+ *   4. 光只有三盏：主光（带阴影）、补光、轮廓光，全部用滑杆调方向与强度，
+ *      阴影投在地面上——这是判断明暗关系最直接的方式。
+ *   5. 文案按 <html lang> 取中英，中英两个页面共用这一份脚本。
+ */
+(function () {
+  'use strict';
+
+  var host = document.getElementById('mm');
+  if (!host) return;
+
+  var ZH = /^zh/i.test(document.documentElement.lang || '');
+  var T = ZH
+    ? {
+        fail: '这个浏览器没有开启 WebGL，模型画不出来。换 Chrome / Edge / Safari 的新版本再打开。',
+        joints: '关节', angles: '关节角度', pose: '姿态', light: '光', view: '视角', output: '输出',
+        zero: '归零', mirror: '镜像', undo: '撤销', resetJoint: '这个关节归零',
+        stand: '站立', walk: '行走', sit: '坐姿', reach: '抬手', crouch: '弓身', shift: '重心',
+        axisX: 'X 前后', axisY: 'Y 扭转', axisZ: 'Z 侧摆',
+        az: '方位', el: '高度', key: '主光', fill: '补光', rim: '轮廓光', shadow: '投影',
+        bg: '背景', front: '正面', side: '侧面', back: '背面', quarter: '三分四',
+        ortho: '正交', dist: '距离', lock: '锁视角', save: '保存 PNG', full: '全屏',
+        hintOrbit: '拖动空白处转视角 · 拖动模型摆姿势 · 滚轮缩放',
+        hintPose: '正在摆：{name} —— 拖动即旋转，Esc 取消选中',
+        selected: '已选中', undoDone: '已撤销一步', zeroDone: '已归零',
+        mirrored: '已左右镜像', saved: '参考图已导出', noUndo: '没有可撤销的操作',
+        locked: '视角已锁定，只能摆姿势', unlocked: '视角已解锁',
+        fullHint: '按 Esc 退出全屏',
+        jointNames: {
+          hips: '骨盆', spine: '腰与胸', neck: '头颈',
+          shoulderL: '左肩', elbowL: '左肘', wristL: '左手',
+          shoulderR: '右肩', elbowR: '右肘', wristR: '右手',
+          hipL: '左胯', kneeL: '左膝', ankleL: '左踝',
+          hipR: '右胯', kneeR: '右膝', ankleR: '右踝'
+        }
+      }
+    : {
+        fail: 'This browser has no WebGL, so the figure cannot be drawn. Try a current Chrome, Edge or Safari.',
+        joints: 'Joints', angles: 'Joint angles', pose: 'Pose', light: 'Light', view: 'View', output: 'Output',
+        zero: 'Zero', mirror: 'Mirror', undo: 'Undo', resetJoint: 'Zero this joint',
+        stand: 'Stand', walk: 'Walk', sit: 'Sit', reach: 'Reach', crouch: 'Crouch', shift: 'Weight',
+        axisX: 'X bend', axisY: 'Y twist', axisZ: 'Z swing',
+        az: 'Azimuth', el: 'Height', key: 'Key', fill: 'Fill', rim: 'Rim', shadow: 'Shadow',
+        bg: 'Paper', front: 'Front', side: 'Side', back: 'Back', quarter: '3/4',
+        ortho: 'Ortho', dist: 'Distance', lock: 'Lock view', save: 'Save PNG', full: 'Fullscreen',
+        hintOrbit: 'Drag the empty space to orbit · drag the figure to pose · wheel to zoom',
+        hintPose: 'Posing {name} — drag to rotate, Esc to deselect',
+        selected: 'Selected', undoDone: 'Undone', zeroDone: 'Zeroed',
+        mirrored: 'Mirrored', saved: 'Reference PNG exported', noUndo: 'Nothing to undo',
+        locked: 'View locked — posing only', unlocked: 'View unlocked',
+        fullHint: 'Esc leaves fullscreen',
+        jointNames: {
+          hips: 'Hips', spine: 'Spine & chest', neck: 'Head & neck',
+          shoulderL: 'L shoulder', elbowL: 'L elbow', wristL: 'L hand',
+          shoulderR: 'R shoulder', elbowR: 'R elbow', wristR: 'R hand',
+          hipL: 'L hip', kneeL: 'L knee', ankleL: 'L ankle',
+          hipR: 'R hip', kneeR: 'R knee', ankleR: 'R ankle'
+        }
+      };
+
+  var THREE = window.THREE;
+  if (!THREE) {
+    host.innerHTML = '<p class="mm-fail">' + T.fail + '</p>';
+    return;
+  }
+
+  var DEG = Math.PI / 180;
+  var STORE_KEY = 'mm:pose:v1';
+  var UNDO_MAX = 20;
+
+  /* ---------------- 骨架与零件 ---------------- */
+
+  var KEYS = [
+    'hips', 'spine', 'neck',
+    'shoulderL', 'elbowL', 'wristL',
+    'shoulderR', 'elbowR', 'wristR',
+    'hipL', 'kneeL', 'ankleL',
+    'hipR', 'kneeR', 'ankleR'
+  ];
+
+  /* pos 是相对父关节的位置；parts 里的坐标相对本关节原点
+   * tube 的几何已经平移到"从原点朝下伸出"，所以手臂腿的枢轴就在肩/胯上 */
+  var SPEC = {
+    hips: { parent: null, pos: [0, 0.885, 0], parts: [
+      ['ell', [0.135, 0.105, 0.095], [0, 0.015, 0]],
+      ['ell', [0.10, 0.055, 0.082], [0, -0.075, 0]]
+    ] },
+    spine: { parent: 'hips', pos: [0, 0.06, 0], parts: [
+      ['ell', [0.152, 0.175, 0.108], [0, 0.16, 0]],
+      ['ell', [0.112, 0.10, 0.086], [0, -0.005, 0]]
+    ] },
+    neck: { parent: 'spine', pos: [0, 0.335, 0], parts: [
+      ['tubeUp', [0.046, 0.055, 0.10], [0, 0, 0]],
+      ['ell', [0.092, 0.114, 0.10], [0, 0.20, 0]],
+      ['ell', [0.068, 0.05, 0.076], [0, 0.115, 0.012]],
+      ['ell', [0.026, 0.03, 0.028], [0, 0.185, 0.10]]
+    ] },
+
+    shoulderL: { parent: 'spine', pos: [0.185, 0.30, 0], parts: [
+      ['ball', [0.058], [0, 0, 0]],
+      ['tube', [0.045, 0.038, 0.30], [0, 0, 0]]
+    ] },
+    elbowL: { parent: 'shoulderL', pos: [0, -0.30, 0], parts: [
+      ['ball', [0.045], [0, 0, 0]],
+      ['tube', [0.036, 0.030, 0.26], [0, 0, 0]]
+    ] },
+    wristL: { parent: 'elbowL', pos: [0, -0.26, 0], parts: [
+      ['ell', [0.033, 0.058, 0.019], [0, -0.055, 0]],
+      ['ell', [0.026, 0.032, 0.015], [0, -0.108, 0.006]]
+    ] },
+
+    shoulderR: { parent: 'spine', pos: [-0.185, 0.30, 0], parts: [
+      ['ball', [0.058], [0, 0, 0]],
+      ['tube', [0.045, 0.038, 0.30], [0, 0, 0]]
+    ] },
+    elbowR: { parent: 'shoulderR', pos: [0, -0.30, 0], parts: [
+      ['ball', [0.045], [0, 0, 0]],
+      ['tube', [0.036, 0.030, 0.26], [0, 0, 0]]
+    ] },
+    wristR: { parent: 'elbowR', pos: [0, -0.26, 0], parts: [
+      ['ell', [0.033, 0.058, 0.019], [0, -0.055, 0]],
+      ['ell', [0.026, 0.032, 0.015], [0, -0.108, 0.006]]
+    ] },
+
+    hipL: { parent: 'hips', pos: [0.095, -0.02, 0], parts: [
+      ['ball', [0.062], [0, 0, 0]],
+      ['tube', [0.058, 0.046, 0.42], [0, 0, 0]]
+    ] },
+    kneeL: { parent: 'hipL', pos: [0, -0.42, 0], parts: [
+      ['ball', [0.05], [0, 0, 0]],
+      ['tube', [0.044, 0.030, 0.40], [0, 0, 0]]
+    ] },
+    ankleL: { parent: 'kneeL', pos: [0, -0.40, 0], parts: [
+      ['box', [0.075, 0.05, 0.20], [0, -0.02, 0.045]]
+    ] },
+
+    hipR: { parent: 'hips', pos: [-0.095, -0.02, 0], parts: [
+      ['ball', [0.062], [0, 0, 0]],
+      ['tube', [0.058, 0.046, 0.42], [0, 0, 0]]
+    ] },
+    kneeR: { parent: 'hipR', pos: [0, -0.42, 0], parts: [
+      ['ball', [0.05], [0, 0, 0]],
+      ['tube', [0.044, 0.030, 0.40], [0, 0, 0]]
+    ] },
+    ankleR: { parent: 'kneeR', pos: [0, -0.40, 0], parts: [
+      ['box', [0.075, 0.05, 0.20], [0, -0.02, 0.045]]
+    ] }
+  };
+
+  var PRESETS = {
+    stand: { rootY: 0, shoulderL: [0, 0, 8], shoulderR: [0, 0, -8], elbowL: [-6, 0, 0], elbowR: [-6, 0, 0], hipL: [0, 0, 3], hipR: [0, 0, -3] },
+    walk: {
+      rootY: -0.02, hipL: [-24, 0, 2], kneeL: [8, 0, 0], ankleL: [8, 0, 0],
+      hipR: [22, 0, -2], kneeR: [26, 0, 0], ankleR: [-14, 0, 0],
+      spine: [2, -5, 0], neck: [-2, 6, 0],
+      shoulderL: [20, 0, 6], elbowL: [-22, 0, 0],
+      shoulderR: [-24, 0, -6], elbowR: [-38, 0, 0]
+    },
+    sit: {
+      rootY: -0.345,
+      hipL: [-88, 0, 4], kneeL: [86, 0, 0], ankleL: [-4, 0, 0],
+      hipR: [-88, 0, -4], kneeR: [86, 0, 0], ankleR: [-4, 0, 0],
+      spine: [6, 0, 0], neck: [4, 0, 0],
+      shoulderL: [-12, 0, 10], elbowL: [-26, 0, 0],
+      shoulderR: [-12, 0, -10], elbowR: [-26, 0, 0]
+    },
+    reach: {
+      rootY: 0, shoulderR: [0, 0, -158], elbowR: [-8, 0, 0],
+      shoulderL: [6, 0, 12], elbowL: [-10, 0, 0],
+      spine: [0, 10, -3], neck: [0, -12, 0],
+      hipL: [0, 0, 4], hipR: [0, 0, -4], kneeL: [4, 0, 0]
+    },
+    crouch: {
+      rootY: -0.20,
+      hipL: [-72, 0, 5], kneeL: [96, 0, 0], ankleL: [-24, 0, 0],
+      hipR: [-72, 0, -5], kneeR: [96, 0, 0], ankleR: [-24, 0, 0],
+      spine: [24, 0, 0], neck: [-18, 0, 0],
+      shoulderL: [-42, 0, 12], elbowL: [-56, 0, 0],
+      shoulderR: [-42, 0, -12], elbowR: [-56, 0, 0]
+    },
+    shift: {
+      rootY: -0.015,
+      hipR: [4, 0, -5], kneeR: [6, 0, 0], ankleR: [0, 0, 4],
+      hipL: [-2, 0, 7], kneeL: [16, 0, 0], ankleL: [-2, 0, -3],
+      spine: [-3, 0, 7], neck: [2, 0, -5],
+      shoulderL: [4, 0, 15], elbowL: [-18, 0, 0],
+      shoulderR: [-6, 0, -8], elbowR: [-12, 0, 0]
+    }
+  };
+
+  var BG = [
+    { key: 'white', bg: 0xffffff, ground: 0xf2eee6, css: '#ffffff' },
+    { key: 'cream', bg: 0xf6efe2, ground: 0xe8e0cf, css: '#f6efe2' },
+    { key: 'grey', bg: 0xcfc9bc, ground: 0xbfb9ac, css: '#cfc9bc' },
+    { key: 'dark', bg: 0x2a2724, ground: 0x35312c, css: '#2a2724' }
+  ];
+
+  /* ---------------- 场景 ---------------- */
+
+  var scene = new THREE.Scene();
+  /* 雾在建材质之前就挂上，材质编译时才会带 fog 指令；只改颜色就不需要重编译 */
+  scene.fog = new THREE.Fog(0xf6efe2, 4.6, 11);
+  var stage = null;
+  var canvas = null;
+  var renderer = null;
+  var figure = new THREE.Group();
+  var joints = {};
+  var hitMeshes = [];
+  var dirty = true;
+
+  function makeGeo(kind, a) {
+    var g;
+    if (kind === 'ell') {
+      g = new THREE.SphereGeometry(1, 24, 18);
+      g.scale(a[0], a[1], a[2]);
+    } else if (kind === 'ball') {
+      g = new THREE.SphereGeometry(a[0], 20, 16);
+    } else if (kind === 'tube') {
+      // 从原点向下伸出
+      g = new THREE.CylinderGeometry(a[0], a[1], a[2], 18, 1);
+      g.translate(0, -a[2] / 2, 0);
+    } else if (kind === 'tubeUp') {
+      g = new THREE.CylinderGeometry(a[0], a[1], a[2], 18, 1);
+      g.translate(0, a[2] / 2, 0);
+    } else if (kind === 'box') {
+      g = new THREE.BoxGeometry(a[0], a[1], a[2], 2, 2, 2);
+    }
+    return g;
+  }
+
+  function buildFigure(colorHex) {
+    KEYS.forEach(function (k) {
+      var spec = SPEC[k];
+      var g = new THREE.Group();
+      g.position.fromArray(spec.pos);
+      var mat = new THREE.MeshStandardMaterial({
+        color: colorHex, roughness: 0.82, metalness: 0.02
+      });
+      spec.parts.forEach(function (p) {
+        var geo = makeGeo(p[0], p[1]);
+        var mesh = new THREE.Mesh(geo, mat);
+        mesh.position.fromArray(p[2]);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        mesh.userData.joint = k;
+        g.add(mesh);
+        hitMeshes.push(mesh);
+      });
+      joints[k] = { group: g, mat: mat };
+      if (spec.parent) joints[spec.parent].group.add(g);
+      else figure.add(g);
+    });
+  }
+
+  buildFigure(0xded5c4);
+
+  var ground = new THREE.Mesh(
+    new THREE.CircleGeometry(30, 72),
+    new THREE.MeshStandardMaterial({ color: 0xe8e0cf, roughness: 1, metalness: 0 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+  scene.add(figure);
+
+  var keyLight = new THREE.DirectionalLight(0xfff2df, 2.1);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.bias = -0.0008;
+  keyLight.shadow.radius = 2.5;
+  var sc = keyLight.shadow.camera;
+  sc.left = -1.7; sc.right = 1.7; sc.top = 2.1; sc.bottom = -0.4; sc.near = 0.4; sc.far = 12;
+  keyLight.target.position.set(0, 0.85, 0);
+  scene.add(keyLight);
+  scene.add(keyLight.target);
+
+  var fillLight = new THREE.DirectionalLight(0xd9e4f2, 0.55);
+  scene.add(fillLight);
+  var rimLight = new THREE.DirectionalLight(0xffffff, 0);
+  scene.add(rimLight);
+  var ambLight = new THREE.HemisphereLight(0xffffff, 0x9a917f, 0.34);
+  scene.add(ambLight);
+
+  var persp = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
+  var ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
+  var cam = persp;
+
+  var S = {
+    pose: {},
+    view: { az: 0, el: 5, dist: 3.7, ortho: false, lock: false },
+    light: { az: 38, el: 46, key: 2.1, fill: 0.55, rim: 0, shadow: true, bg: 'cream' }
+  };
+  var current = 'hips';
+  var undoStack = [];
+  var tween = null;
+
+  function copyPose(p) {
+    var o = { rootY: p.rootY || 0 };
+    KEYS.forEach(function (k) { o[k] = (p[k] || [0, 0, 0]).slice(); });
+    return o;
+  }
+
+  function readPose() {
+    var p = { rootY: figure.position.y };
+    KEYS.forEach(function (k) {
+      var r = joints[k].group.rotation;
+      p[k] = [r.x / DEG, r.y / DEG, r.z / DEG];
+    });
+    return p;
+  }
+
+  function setJoint(k, deg) {
+    joints[k].group.rotation.set(deg[0] * DEG, deg[1] * DEG, deg[2] * DEG);
+  }
+
+  function applyPose(p, animate) {
+    var target = copyPose(p);
+    if (tween) tween = null;
+    if (!animate) {
+      figure.position.y = target.rootY;
+      KEYS.forEach(function (k) { setJoint(k, target[k]); });
+      markDirty();
+      syncSliders();
+      save();
+      return;
+    }
+    var from = readPose();
+    var start = performance.now();
+    var dur = 320;
+    tween = function (now) {
+      var t = Math.min(1, (now - start) / dur);
+      var e = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+      figure.position.y = from.rootY + (target.rootY - from.rootY) * e;
+      KEYS.forEach(function (k) {
+        var a = from[k];
+        var b = target[k];
+        setJoint(k, [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e]);
+      });
+      markDirty();
+      if (t >= 1) {
+        tween = null;
+        syncSliders();
+        save();
+      }
+      return t < 1;
+    };
+  }
+
+  function mirrorPose(p) {
+    var out = { rootY: p.rootY || 0 };
+    KEYS.forEach(function (k) {
+      var src = p[k] || [0, 0, 0];
+      out[k] = [src[0], -src[1], -src[2]];
+    });
+    var pairs = [['shoulderL', 'shoulderR'], ['elbowL', 'elbowR'], ['wristL', 'wristR'],
+      ['hipL', 'hipR'], ['kneeL', 'kneeR'], ['ankleL', 'ankleR']];
+    pairs.forEach(function (pr) {
+      var a = out[pr[0]];
+      out[pr[0]] = out[pr[1]].slice();
+      out[pr[1]] = a;
+    });
+    return out;
+  }
+
+  /* ---------------- 光与相机 ---------------- */
+
+  function bgOf(k) {
+    for (var i = 0; i < BG.length; i++) if (BG[i].key === k) return BG[i];
+    return BG[1];
+  }
+
+  function setFog(sc, hex) {
+    if (!sc.fog) sc.fog = new THREE.Fog(hex, 4.6, 11);
+    sc.fog.color.setHex(hex);
+  }
+  function applyLight() {
+    var L = S.light;
+    var a = L.az * DEG;
+    var e = L.el * DEG;
+    var r = 5;
+    keyLight.position.set(Math.sin(a) * Math.cos(e) * r, Math.sin(e) * r, Math.cos(a) * Math.cos(e) * r);
+    keyLight.intensity = L.key;
+    keyLight.castShadow = !!L.shadow;
+
+    var fa = a + Math.PI * 0.92;
+    fillLight.position.set(Math.sin(fa) * 2.6, 1.7, Math.cos(fa) * 2.6);
+    fillLight.intensity = L.fill;
+
+    var ra = a + Math.PI * 1.06;
+    rimLight.position.set(Math.sin(ra) * 3.2, 1.4, Math.cos(ra) * 3.2);
+    rimLight.intensity = L.rim;
+
+    var b = bgOf(L.bg);
+    scene.background = new THREE.Color(b.bg);
+    ground.material.color.setHex(b.ground);
+    ground.visible = true;
+    /* 地面是有限大的圆盘，视角接近水平时它的远端边缘会在地平线附近露出来，
+       看起来像"台面边缘"。加一层与背景同色的雾，让远端地面淡进背景，边界就消失了。
+       雾的起点放在模型之外（模型到相机约 3.0~4.4），不会染到木偶本身。 */
+    setFog(scene, b.bg);
+    markDirty();
+  }
+
+  function applyView() {
+    var v = S.view;
+    var a = v.az * DEG;
+    var e = v.el * DEG;
+    var tgt = new THREE.Vector3(0, 0.84, 0);
+    var dir = new THREE.Vector3(
+      Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)
+    );
+    persp.position.copy(tgt).addScaledVector(dir, v.dist);
+    persp.lookAt(tgt);
+
+    var h = v.dist * 0.60;
+    var aspect = ortho.userData.aspect || 1;
+    ortho.left = (-h * aspect) / 2;
+    ortho.right = (h * aspect) / 2;
+    ortho.top = h / 2;
+    ortho.bottom = -h / 2;
+    ortho.position.copy(tgt).addScaledVector(dir, v.dist);
+    ortho.lookAt(tgt);
+    ortho.updateProjectionMatrix();
+
+    cam = v.ortho ? ortho : persp;
+    if (badge) badge.textContent = v.ortho ? T.ortho : '';
+    markDirty();
+  }
+
+  function resize() {
+    if (!stage || !renderer) return;
+    var wrap = host.parentElement;
+    var wrapW = (wrap && wrap.clientWidth) || host.clientWidth || 0;
+    if (wrapW) host.classList.toggle('mm-narrow', wrapW < 640);
+    var w = stage.clientWidth || 1;
+    var h = stage.clientHeight || 1;
+    renderer.setSize(w, h, false);
+    var aspect = w / h;
+    persp.aspect = aspect;
+    persp.updateProjectionMatrix();
+    ortho.userData.aspect = aspect;
+    applyView();
+  }
+
+  function markDirty() {
+    dirty = true;
+  }
+
+  function renderOnce() {
+    renderer.render(scene, cam);
+  }
+
+  function loop(now) {
+    if (tween && tween(now)) markDirty();
+    if (dirty) {
+      dirty = false;
+      renderOnce();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------------- 界面 ---------------- */
+
+  host.innerHTML =
+    '<aside class="mm-side"><div class="mm-card mm-joints-card">' +
+      '<h4>' + T.joints + '</h4><div class="mm-joints"></div></div></aside>' +
+    '<div class="mm-stage"><canvas></canvas>' +
+      '<div class="mm-badge"></div><div class="mm-hint">' + T.hintOrbit + '</div></div>' +
+    '<aside class="mm-panel">' +
+      '<div class="mm-card"><h4>' + T.pose + '</h4>' +
+        '<div class="mm-grid mm-poses"></div>' +
+        '<div class="mm-grid" style="margin-top:5px">' +
+          '<button class="mm-btn" data-act="mirror">' + T.mirror + '</button>' +
+          '<button class="mm-btn" data-act="undo">' + T.undo + '</button>' +
+        '</div></div>' +
+      '<div class="mm-card"><h4>' + T.angles + '</h4>' +
+        '<div class="mm-selected"><span>' + T.selected + '</span><b class="mm-selname"></b></div>' +
+        '<div class="mm-row"><label>' + T.axisX + '</label>' +
+          '<input type="range" data-axis="0" min="-180" max="180" step="1" value="0"><output>0°</output></div>' +
+        '<div class="mm-row"><label>' + T.axisY + '</label>' +
+          '<input type="range" data-axis="1" min="-180" max="180" step="1" value="0"><output>0°</output></div>' +
+        '<div class="mm-row"><label>' + T.axisZ + '</label>' +
+          '<input type="range" data-axis="2" min="-180" max="180" step="1" value="0"><output>0°</output></div>' +
+        '<div class="mm-grid" style="margin-top:6px">' +
+          '<button class="mm-btn mm-wide" data-act="zeroOne">' + T.resetJoint + '</button>' +
+          '<button class="mm-btn mm-wide" data-act="zero">' + T.zero + '</button>' +
+        '</div>' +
+        '<div class="mm-status"></div></div>' +
+      '<div class="mm-card"><h4>' + T.light + '</h4>' +
+        '<div class="mm-row"><label>' + T.az + '</label>' +
+          '<input type="range" data-light="az" min="0" max="360" step="1" value="38"><output>38°</output></div>' +
+        '<div class="mm-row"><label>' + T.el + '</label>' +
+          '<input type="range" data-light="el" min="-10" max="88" step="1" value="46"><output>46°</output></div>' +
+        '<div class="mm-row"><label>' + T.key + '</label>' +
+          '<input type="range" data-light="key" min="0" max="4" step="0.05" value="2.1"><output>2.1</output></div>' +
+        '<div class="mm-row"><label>' + T.fill + '</label>' +
+          '<input type="range" data-light="fill" min="0" max="2" step="0.05" value="0.55"><output>0.55</output></div>' +
+        '<div class="mm-row"><label>' + T.rim + '</label>' +
+          '<input type="range" data-light="rim" min="0" max="2" step="0.05" value="0"><output>0</output></div>' +
+        '<label class="mm-check"><input type="checkbox" data-light="shadow" checked>' + T.shadow + '</label>' +
+        '<div class="mm-swatches">' + BG.map(function (b) {
+          return '<button class="mm-swatch' + (b.key === 'cream' ? ' is-on' : '') +
+            '" data-bg="' + b.key + '" style="background:' + b.css + '" aria-label="' + b.key + '"></button>';
+        }).join('') + '</div></div>' +
+      '<div class="mm-card"><h4>' + T.view + '</h4>' +
+        '<div class="mm-grid mm-views">' +
+          '<button class="mm-btn is-on" data-view="front">' + T.front + '</button>' +
+          '<button class="mm-btn" data-view="quarter">' + T.quarter + '</button>' +
+          '<button class="mm-btn" data-view="side">' + T.side + '</button>' +
+          '<button class="mm-btn" data-view="back">' + T.back + '</button>' +
+        '</div>' +
+        '<label class="mm-check" style="margin-top:7px"><input type="checkbox" data-view="ortho">' + T.ortho + '</label>' +
+        '<label class="mm-check"><input type="checkbox" data-view="lock">' + T.lock + '</label>' +
+        '<div class="mm-row"><label>' + T.dist + '</label>' +
+          '<input type="range" data-view="dist" min="2" max="7" step="0.05" value="3.7"><output>3.7</output></div>' +
+        '</div>' +
+      '<div class="mm-card"><h4>' + T.output + '</h4>' +
+        '<div class="mm-grid">' +
+          '<button class="mm-btn" data-act="save">' + T.save + '</button>' +
+          '<button class="mm-btn" data-act="full">' + T.full + '</button>' +
+        '</div></div>' +
+    '</aside>';
+
+  stage = host.querySelector('.mm-stage');
+  canvas = host.querySelector('.mm-stage canvas');
+  var badge = host.querySelector('.mm-badge');
+  var hintEl = host.querySelector('.mm-hint');
+  var statusEl = host.querySelector('.mm-status');
+  var selName = host.querySelector('.mm-selname');
+  var jointBox = host.querySelector('.mm-joints');
+  var poseBox = host.querySelector('.mm-poses');
+
+  renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  if ('outputEncoding' in renderer && THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+
+  /* 关节列表：按父子关系缩进 */
+  var DEPTH = {
+    hips: 0, spine: 1, neck: 2,
+    shoulderL: 2, elbowL: 3, wristL: 4,
+    shoulderR: 2, elbowR: 3, wristR: 4,
+    hipL: 1, kneeL: 2, ankleL: 3,
+    hipR: 1, kneeR: 2, ankleR: 3
+  };
+  jointBox.innerHTML = KEYS.map(function (k) {
+    return '<button class="mm-joint' + (k === current ? ' is-on' : '') +
+      '" data-joint="' + k + '" style="padding-left:' + (6 + DEPTH[k] * 9) + 'px">' +
+      '<span class="mm-dot"></span>' + T.jointNames[k] + '</button>';
+  }).join('');
+
+  /* 姿态预设 */
+  poseBox.innerHTML = Object.keys(PRESETS).map(function (k) {
+    return '<button class="mm-btn" data-pose="' + k + '">' + T[k] + '</button>';
+  }).join('');
+
+  function status(msg) {
+    statusEl.textContent = msg;
+    clearTimeout(status._t);
+    status._t = setTimeout(function () { statusEl.textContent = ''; }, 2600);
+  }
+
+  function highlight(k) {
+    KEYS.forEach(function (key) {
+      var m = joints[key].mat;
+      if (key === k) {
+        m.emissive.setHex(0x8c3b1f);
+        m.emissiveIntensity = 0.22;
+      } else {
+        m.emissive.setHex(0x000000);
+        m.emissiveIntensity = 0;
+      }
+    });
+    markDirty();
+  }
+
+  function select(k, silent) {
+    current = k;
+    selName.textContent = T.jointNames[k];
+    Array.prototype.forEach.call(jointBox.children, function (b) {
+      b.classList.toggle('is-on', b.getAttribute('data-joint') === k);
+    });
+    highlight(k);
+    syncSliders();
+    if (!silent) {
+      hintEl.textContent = T.hintPose.replace('{name}', T.jointNames[k]);
+    }
+  }
+
+  function syncSliders() {
+    var r = joints[current].group.rotation;
+    var vals = [r.x / DEG, r.y / DEG, r.z / DEG];
+    Array.prototype.forEach.call(host.querySelectorAll('input[data-axis]'), function (inp, i) {
+      inp.value = Math.round(vals[i]);
+      inp.nextElementSibling.textContent = Math.round(vals[i]) + '°';
+    });
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({ pose: readPose(), view: S.view, light: S.light }));
+    } catch (e) {}
+  }
+
+  function restore() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return false;
+      var d = JSON.parse(raw);
+      if (d.view) S.view = d.view;
+      if (d.light) S.light = d.light;
+      if (d.pose) {
+        figure.position.y = d.pose.rootY || 0;
+        KEYS.forEach(function (k) {
+          if (d.pose[k]) setJoint(k, d.pose[k]);
+        });
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* ---------------- 交互 ---------------- */
+
+  var ray = new THREE.Raycaster();
+  var ndc = new THREE.Vector2();
+  var ptr = { down: false, mode: '', x: 0, y: 0, id: null };
+  var dragged = false;
+
+  function pick(ev) {
+    var rect = canvas.getBoundingClientRect();
+    ndc.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+    ndc.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+    ray.setFromCamera(ndc, cam);
+    var hits = ray.intersectObjects(hitMeshes, false);
+    return hits.length ? hits[0].object.userData.joint : null;
+  }
+
+  function pushUndo() {
+    undoStack.push(JSON.stringify(readPose()));
+    if (undoStack.length > UNDO_MAX) undoStack.shift();
+  }
+
+  function rotateJoint(g, dx, dy) {
+    var rect = canvas.getBoundingClientRect();
+    var k = 2.6 / Math.max(240, Math.min(rect.width, rect.height));
+    var dir = new THREE.Vector3();
+    cam.getWorldDirection(dir);
+    var right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
+    var up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
+    var drag = new THREE.Vector3().addScaledVector(right, dx).addScaledVector(up, -dy);
+    if (drag.lengthSq() < 0.0001) return;
+    var axis = new THREE.Vector3().crossVectors(drag, dir).normalize();
+    var angle = Math.min(0.32, drag.length() * k);
+    var q = new THREE.Quaternion().setFromAxisAngle(axis, angle);
+    g.quaternion.premultiply(q);
+    markDirty();
+  }
+
+  canvas.addEventListener('pointerdown', function (ev) {
+    if (ptr.down) return;
+    ptr.down = true;
+    ptr.x = ev.clientX;
+    ptr.y = ev.clientY;
+    ptr.id = ev.pointerId;
+    dragged = false;
+    canvas.setPointerCapture(ev.pointerId);
+    var k = pick(ev);
+    if (k) {
+      ptr.mode = 'pose';
+      select(k);
+      pushUndo();
+      stage.classList.add('is-posing');
+    } else {
+      ptr.mode = S.view.lock ? 'none' : 'orbit';
+    }
+  });
+
+  canvas.addEventListener('pointermove', function (ev) {
+    if (!ptr.down) return;
+    var dx = ev.clientX - ptr.x;
+    var dy = ev.clientY - ptr.y;
+    if (!dragged && Math.abs(dx) + Math.abs(dy) < 2) return;
+    dragged = true;
+    ptr.x = ev.clientX;
+    ptr.y = ev.clientY;
+
+    if (ptr.mode === 'pose') {
+      rotateJoint(joints[current].group, dx, dy);
+    } else if (ptr.mode === 'orbit') {
+      S.view.az -= dx * 0.32;
+      S.view.el = Math.max(-80, Math.min(86, S.view.el + dy * 0.28));
+      applyView();
+    }
+  });
+
+  function endPointer() {
+    if (!ptr.down) return;
+    ptr.down = false;
+    stage.classList.remove('is-posing');
+    if (ptr.mode === 'pose') {
+      syncSliders();
+      save();
+    }
+    ptr.mode = '';
+  }
+
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+
+  canvas.addEventListener('wheel', function (ev) {
+    ev.preventDefault();
+    S.view.dist = Math.max(1.9, Math.min(7, S.view.dist + (ev.deltaY > 0 ? 0.16 : -0.16)));
+    var distInp = host.querySelector('input[data-view="dist"]');
+    distInp.value = S.view.dist.toFixed(2);
+    distInp.nextElementSibling.textContent = S.view.dist.toFixed(1);
+    applyView();
+    save();
+  }, { passive: false });
+
+  canvas.addEventListener('dblclick', function (ev) {
+    if (!pick(ev)) select('hips');
+  });
+
+  host.querySelector('.mm-joints').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-joint]');
+    if (b) select(b.getAttribute('data-joint'));
+  });
+
+  poseBox.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-pose]');
+    if (!b) return;
+    pushUndo();
+    var key = b.getAttribute('data-pose');
+    applyPose(PRESETS[key], true);
+    Array.prototype.forEach.call(poseBox.children, function (x) {
+      x.classList.toggle('is-on', x === b);
+    });
+  });
+
+  host.querySelector('.mm-panel').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-act]');
+    if (btn) {
+      var act = btn.getAttribute('data-act');
+      if (act === 'mirror') {
+        pushUndo();
+        applyPose(mirrorPose(readPose()), true);
+        status(T.mirrored);
+      } else if (act === 'undo') {
+        if (!undoStack.length) { status(T.noUndo); return; }
+        applyPose(JSON.parse(undoStack.pop()), true);
+        status(T.undoDone);
+      } else if (act === 'zero') {
+        pushUndo();
+        applyPose({}, true);
+        status(T.zeroDone);
+      } else if (act === 'zeroOne') {
+        pushUndo();
+        setJoint(current, [0, 0, 0]);
+        syncSliders();
+        markDirty();
+        save();
+      } else if (act === 'save') {
+        var was = joints[current].mat.emissiveIntensity;
+        joints[current].mat.emissiveIntensity = 0;
+        renderOnce();
+        var url = canvas.toDataURL('image/png');
+        joints[current].mat.emissiveIntensity = was;
+        markDirty();
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'figure.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        status(T.saved);
+      } else if (act === 'full') {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (stage.requestFullscreen) stage.requestFullscreen();
+        else status(T.fullHint);
+      }
+      return;
+    }
+
+    var sw = ev.target.closest('[data-bg]');
+    if (sw) {
+      S.light.bg = sw.getAttribute('data-bg');
+      Array.prototype.forEach.call(host.querySelectorAll('[data-bg]'), function (x) {
+        x.classList.toggle('is-on', x === sw);
+      });
+      applyLight();
+      save();
+    }
+  });
+
+  host.querySelectorAll('input[data-axis]').forEach(function (inp) {
+    inp.addEventListener('pointerdown', function () { pushUndo(); });
+    inp.addEventListener('input', function () {
+      var axis = parseInt(inp.getAttribute('data-axis'), 10);
+      var g = joints[current].group;
+      var v = parseFloat(inp.value) * DEG;
+      if (axis === 0) g.rotation.x = v;
+      if (axis === 1) g.rotation.y = v;
+      if (axis === 2) g.rotation.z = v;
+      inp.nextElementSibling.textContent = Math.round(parseFloat(inp.value)) + '°';
+      markDirty();
+      save();
+    });
+  });
+
+  host.querySelectorAll('input[data-light]').forEach(function (inp) {
+    inp.addEventListener('input', function () {
+      var key = inp.getAttribute('data-light');
+      if (inp.type === 'checkbox') S.light[key] = inp.checked;
+      else {
+        S.light[key] = parseFloat(inp.value);
+        inp.nextElementSibling.textContent = (key === 'az' || key === 'el')
+          ? Math.round(S.light[key]) + '°' : S.light[key].toFixed(2).replace(/\.?0+$/, '');
+      }
+      applyLight();
+      save();
+    });
+  });
+
+  var viewBtns = host.querySelectorAll('[data-view]');
+  Array.prototype.forEach.call(viewBtns, function (el) {
+    el.addEventListener('change', function () {
+      if (el.getAttribute('data-view') === 'ortho') S.view.ortho = el.checked;
+      if (el.getAttribute('data-view') === 'lock') {
+        S.view.lock = el.checked;
+        status(el.checked ? T.locked : T.unlocked);
+      }
+      applyView();
+      save();
+    });
+    el.addEventListener('input', function () {
+      if (el.getAttribute('data-view') === 'dist') {
+        S.view.dist = parseFloat(el.value);
+        el.nextElementSibling.textContent = S.view.dist.toFixed(1);
+        applyView();
+        save();
+      }
+    });
+  });
+
+  host.querySelector('.mm-views').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-view]');
+    if (!b) return;
+    var v = b.getAttribute('data-view');
+    var az = { front: 0, quarter: 38, side: 90, back: 180 }[v];
+    S.view.az = az;
+    S.view.el = 5;
+    applyView();
+    save();
+    Array.prototype.forEach.call(host.querySelector('.mm-views').children, function (x) {
+      x.classList.toggle('is-on', x === b);
+    });
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && ptr.mode === 'pose') {
+      endPointer();
+      hintEl.textContent = T.hintOrbit;
+    }
+    if ((ev.ctrlKey || ev.metaKey) && (ev.key === 'z' || ev.key === 'Z')) {
+      if (!undoStack.length) return;
+      ev.preventDefault();
+      applyPose(JSON.parse(undoStack.pop()), true);
+      status(T.undoDone);
+    }
+  });
+
+  stage.addEventListener('fullscreenchange', resize);
+  if (window.ResizeObserver) {
+    new ResizeObserver(resize).observe(stage);
+  } else {
+    window.addEventListener('resize', resize);
+  }
+
+  /* ---------------- 启动 ---------------- */
+
+  var had = restore();
+  badge.textContent = S.view.ortho ? T.ortho : '';
+  applyLight();
+  resize();
+  select('hips', true);
+  hintEl.textContent = T.hintOrbit;
+  if (!had) applyPose(PRESETS.stand, false);
+  applyView();
+  renderOnce();
+  requestAnimationFrame(loop);
+})();
