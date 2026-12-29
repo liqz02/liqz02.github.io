@@ -26,6 +26,9 @@
         axisX: 'X 前后', axisY: 'Y 扭转', axisZ: 'Z 侧摆',
         az: '方位', el: '高度', key: '主光', fill: '补光', rim: '轮廓光', shadow: '投影',
         expo: '亮度', soft: '阴影柔', bgLabel: '背景',
+        body: '体型', b_child: '小孩', b_teen: '少年', b_adult: '成人', b_slim: '高瘦', b_stout: '宽壮',
+        bodyDone: '体型已切换',
+        gizmo: '光源把手',
         bg: '背景', front: '正面', side: '侧面', back: '背面', quarter: '三分四',
         ortho: '正交', dist: '距离', lock: '锁视角', save: '保存 PNG', full: '全屏',
         float: '浮动工作区 (Alt+F)',
@@ -58,6 +61,9 @@
         axisX: 'X bend', axisY: 'Y twist', axisZ: 'Z swing',
         az: 'Azimuth', el: 'Height', key: 'Key', fill: 'Fill', rim: 'Rim', shadow: 'Shadow',
         expo: 'Brightness', soft: 'Shadow soft', bgLabel: 'Backdrop',
+        body: 'Build', b_child: 'Child', b_teen: 'Teen', b_adult: 'Adult', b_slim: 'Slim', b_stout: 'Stout',
+        bodyDone: 'Build changed',
+        gizmo: 'Light handle',
         bg: 'Paper', front: 'Front', side: 'Side', back: 'Back', quarter: '3/4',
         ortho: 'Ortho', dist: 'Distance', lock: 'Lock view', save: 'Save PNG', full: 'Fullscreen',
         float: 'Float workspace (Alt+F)',
@@ -172,6 +178,60 @@
     ] }
   };
 
+  /* 体型：torso 躯干长度、limb 四肢长度、girth 体宽、head 头部比例，成人是基准 1 */
+  var BODIES = {
+    child: { torso: 0.70, limb: 0.70, girth: 0.86, head: 1.30 },
+    teen: { torso: 0.88, limb: 0.90, girth: 0.93, head: 1.12 },
+    adult: { torso: 1, limb: 1, girth: 1, head: 1 },
+    slim: { torso: 1.02, limb: 1.06, girth: 0.92, head: 0.98 },
+    stout: { torso: 1, limb: 1, girth: 1.18, head: 1.0 }
+  };
+
+  /* 按体型把基础骨架放大/缩小：关节位置分方向缩放，零件半径与长度分开处理，
+   * 头部几个球单独用 head 系数，小孩才是"头大身子短"而不是整体缩小 */
+  function makeSpec(b) {
+    var T = b.torso, L = b.limb, G = b.girth, H = b.head;
+    var PF = {
+      hips: [G, L, G], spine: [G, T, G], neck: [G, T, G],
+      shoulderL: [G, T, G], shoulderR: [G, T, G],
+      elbowL: [G, L, G], elbowR: [G, L, G],
+      wristL: [G, L, G], wristR: [G, L, G],
+      hipL: [G, T, G], hipR: [G, T, G],
+      kneeL: [G, L, G], kneeR: [G, L, G],
+      ankleL: [G, L, G], ankleR: [G, L, G]
+    };
+    var out = {};
+    KEYS.forEach(function (k) {
+      var sp = SPEC[k];
+      var f = PF[k];
+      var parts = sp.parts.map(function (p, i) {
+        var kind = p[0];
+        var a = p[1].slice();
+        var at = p[2].slice();
+        var head = (k === 'neck' && i >= 1);
+        var rs = head ? H : G;
+        var ls = (kind === 'tube' || kind === 'tubeUp') ? (k === 'neck' ? T : L) : rs;
+        if (kind === 'ell' || kind === 'ball') {
+          a[0] *= rs;
+          if (a.length > 1) a[1] *= rs;
+          if (a.length > 2) a[2] *= rs;
+        } else if (kind === 'tube' || kind === 'tubeUp') {
+          a[0] *= rs; a[1] *= rs; a[2] *= ls;
+        } else if (kind === 'box') {
+          a[0] *= rs; a[1] *= rs; a[2] *= rs;
+        }
+        at = [at[0] * rs, at[1] * ls, at[2] * rs];
+        return [kind, a, at];
+      });
+      out[k] = {
+        parent: sp.parent,
+        pos: [sp.pos[0] * f[0], sp.pos[1] * f[1], sp.pos[2] * f[2]],
+        parts: parts
+      };
+    });
+    return out;
+  }
+
   var PRESETS = {
     stand: { rootY: 0, shoulderL: [0, 0, 8], shoulderR: [0, 0, -8], elbowL: [-6, 0, 0], elbowR: [-6, 0, 0], hipL: [0, 0, 3], hipR: [0, 0, -3] },
     walk: {
@@ -261,15 +321,17 @@
     return g;
   }
 
-  function buildFigure(colorHex) {
+  var curSpec = SPEC;
+
+  function buildFigure(colorHex, spec) {
     KEYS.forEach(function (k) {
-      var spec = SPEC[k];
+      var sp = spec[k];
       var g = new THREE.Group();
-      g.position.fromArray(spec.pos);
+      g.position.fromArray(sp.pos);
       var mat = new THREE.MeshStandardMaterial({
         color: colorHex, roughness: 0.82, metalness: 0.02
       });
-      spec.parts.forEach(function (p) {
+      sp.parts.forEach(function (p) {
         var geo = makeGeo(p[0], p[1]);
         var mesh = new THREE.Mesh(geo, mat);
         mesh.position.fromArray(p[2]);
@@ -280,12 +342,46 @@
         hitMeshes.push(mesh);
       });
       joints[k] = { group: g, mat: mat };
-      if (spec.parent) joints[spec.parent].group.add(g);
+      if (sp.parent) joints[sp.parent].group.add(g);
       else figure.add(g);
     });
   }
 
-  buildFigure(0xded5c4);
+  buildFigure(0xded5c4, curSpec);
+
+  /* 体型高度（站直时的头顶高度）与一个缩放系数，用来让镜头对不同体型保持同样的构图 */
+  var bodyTop = 1.58;
+  var bodyK = 1;
+
+  function measureBody() {
+    var box = new THREE.Box3().setFromObject(figure);
+    if (isFinite(box.max.y) && box.max.y > 0.2) bodyTop = box.max.y;
+    bodyK = bodyTop / 1.58;
+  }
+
+  /* 换体型：整个骨架按新体型的系数重建，然后把手上的姿态原样贴回去 */
+  function setBody(key) {
+    if (!BODIES[key] || key === S.body) return;
+    var pose = readPose();
+    KEYS.forEach(function (k) {
+      var g = joints[k].group;
+      g.traverse(function (o) { if (o.isMesh) o.geometry.dispose(); });
+      joints[k].mat.dispose();
+      if (g.parent) g.parent.remove(g);
+    });
+    joints = {};
+    hitMeshes.length = 0;
+    S.body = key;
+    curSpec = makeSpec(BODIES[key]);
+    figure.position.y = 0;
+    buildFigure(0xded5c4, curSpec);
+    measureBody();
+    applyPose(pose, false);
+    select(current, true);
+    autoAlign(60);
+  }
+
+  measureBody();
 
   /* 道具（底座）与环幕：默认都不建，只有选了才挂上来 */
   var propGroup = new THREE.Group();
@@ -384,6 +480,27 @@
   var ambLight = new THREE.HemisphereLight(0xffffff, 0x9a917f, 0.34);
   scene.add(ambLight);
 
+  /* 虚拟实体光源：一盏看得见的"灯"，钉在主光的入射方向上，抓住它拖就能改方位和高度 */
+  var lampGizmo = new THREE.Group();
+  var lampBall = new THREE.Mesh(
+    new THREE.SphereGeometry(0.062, 16, 12),
+    new THREE.MeshBasicMaterial({ color: 0xfff0c8 })
+  );
+  lampGizmo.add(lampBall);
+  var lampStem = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.006, 0.006, 0.30, 8),
+    new THREE.MeshBasicMaterial({ color: 0xd8b483 })
+  );
+  lampStem.position.y = 0.19;
+  lampGizmo.add(lampStem);
+  var lampGlow = new THREE.Mesh(
+    new THREE.SphereGeometry(0.14, 16, 12),
+    new THREE.MeshBasicMaterial({ color: 0xffe6ae, transparent: true, opacity: 0.16 })
+  );
+  lampGizmo.add(lampGlow);
+  lampGizmo.visible = true;
+  scene.add(lampGizmo);
+
   var persp = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
   var ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
   var cam = persp;
@@ -393,7 +510,7 @@
     view: { az: 0, el: 5, dist: 3.7, ortho: false, lock: false },
     light: {
       az: 38, el: 46, key: 2.1, fill: 0.55, rim: 0, shadow: true,
-      expo: 1, soft: 2.5, bg: 'cream', ground: true, seat: 'none'
+      expo: 1, soft: 2.5, bg: 'cream', ground: true, seat: 'none', gizmo: true
     }
   };
   var current = 'hips';
@@ -521,6 +638,15 @@
 
     ambLight.intensity = 0.34 * k;
 
+    /* 把手放到灯的来向上，比光源近一点，保证一直在画面里抓得到 */
+    var gr = 2.05;
+    lampGizmo.position.set(
+      Math.sin(a) * Math.cos(e) * gr,
+      0.85 + Math.sin(e) * gr * 0.85,
+      Math.cos(a) * Math.cos(e) * gr
+    );
+    lampGizmo.visible = L.gizmo !== false;
+
     /* 背景：纯色四档 / 渐变 / 环幕 */
     var b = bgOf(L.bg);
     if (b.grad) {
@@ -572,20 +698,23 @@
       Math.abs(joints.kneeL.group.rotation.x) > 0.35;
     var contact;
     if (seated) {
-      var wp = new THREE.Vector3();
-      joints.hips.group.getWorldPosition(wp);
-      contact = wp.y - 0.125;                 /* 骨盆椭球底面 */
+      /* 骨盆本身（不含腿和上身）的下缘，跟着体型和倾角变，比写死一个偏移量更准，也不会压进凳面 */
+      figure.updateMatrixWorld(true);
+      var hb = new THREE.Box3();
+      joints.hips.group.children.forEach(function (o) { if (o.isMesh) hb.expandByObject(o); });
+      contact = hb.min.y;
     } else {
       contact = new THREE.Box3().setFromObject(figure).min.y;
     }
 
     var pose = copyPose(readPose());
-    pose.rootY = (pose.rootY || 0) + (top - contact);
+    pose.rootY = (pose.rootY || 0) + (top - contact) + 0.006;   /* 留一丝缝，宁可悬一线也不穿模 */
     applyPose(pose, animate !== false);
     return true;
   }
 
   function fitBase() {
+    if (tween) { setTimeout(fitBase, 160); return; }   /* 正在换姿势，等它落地再量，否则量到的是中间帧 */
     if (!alignPose(true)) return;
     pushUndo();
     status(T.fitDone);
@@ -595,21 +724,22 @@
     var v = S.view;
     var a = v.az * DEG;
     var e = v.el * DEG;
-    /* 镜头跟着木偶的整体高度走：站到凳、台、圆柱台上之后人变高了，画面不至于把头顶切掉 */
-    var tgt = new THREE.Vector3(0, 0.84 + (figure.position.y || 0) * 0.9, 0);
+    /* 取景跟着体型和整体高度走：小孩不会缩在画面角落，站上凳子也不会把头顶切掉 */
+    var tgt = new THREE.Vector3(0, bodyTop * 0.53 + (figure.position.y || 0) * 0.9, 0);
+    var dist = v.dist * bodyK;
     var dir = new THREE.Vector3(
       Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)
     );
-    persp.position.copy(tgt).addScaledVector(dir, v.dist);
+    persp.position.copy(tgt).addScaledVector(dir, dist);
     persp.lookAt(tgt);
 
-    var h = v.dist * 0.60;
+    var h = dist * 0.60;
     var aspect = ortho.userData.aspect || 1;
     ortho.left = (-h * aspect) / 2;
     ortho.right = (h * aspect) / 2;
     ortho.top = h / 2;
     ortho.bottom = -h / 2;
-    ortho.position.copy(tgt).addScaledVector(dir, v.dist);
+    ortho.position.copy(tgt).addScaledVector(dir, dist);
     ortho.lookAt(tgt);
     ortho.updateProjectionMatrix();
 
@@ -665,6 +795,10 @@
           '<button class="mm-btn" data-act="mirror">' + T.mirror + '</button>' +
           '<button class="mm-btn" data-act="undo">' + T.undo + '</button>' +
         '</div></div>' +
+      '<div class="mm-card"><h4>' + T.body + '</h4>' +
+        '<div class="mm-grid mm-bodies">' + Object.keys(BODIES).map(function (k) {
+          return '<button class="mm-btn' + (k === 'adult' ? ' is-on' : '') + '" data-body="' + k + '">' + T['b_' + k] + '</button>';
+        }).join('') + '</div></div>' +
       '<div class="mm-card"><h4>' + T.angles + '</h4>' +
         '<div class="mm-selected"><span>' + T.selected + '</span><b class="mm-selname"></b></div>' +
         '<div class="mm-row"><label>' + T.axisX + '</label>' +
@@ -694,6 +828,7 @@
         '<div class="mm-row"><label>' + T.soft + '</label>' +
           '<input type="range" data-light="soft" min="0" max="8" step="0.5" value="2.5"><output>2.5</output></div>' +
         '<label class="mm-check"><input type="checkbox" data-light="shadow" checked>' + T.shadow + '</label>' +
+        '<label class="mm-check"><input type="checkbox" data-light="gizmo" checked>' + T.gizmo + '</label>' +
         '<div class="mm-sub">' + T.bgLabel + '</div>' +
         '<div class="mm-swatches">' + BG.map(function (b) {
           return '<button class="mm-swatch' + (b.key === 'cream' ? ' is-on' : '') +
@@ -808,7 +943,7 @@
 
   function save() {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({ pose: readPose(), view: S.view, light: S.light }));
+      localStorage.setItem(STORE_KEY, JSON.stringify({ pose: readPose(), view: S.view, light: S.light, body: S.body }));
     } catch (e) {}
   }
 
@@ -819,6 +954,7 @@
       var d = JSON.parse(raw);
       if (d.view) S.view = d.view;
       if (d.light) S.light = d.light;
+      if (d.body) S.body = d.body;
       if (d.pose) {
         figure.position.y = d.pose.rootY || 0;
         KEYS.forEach(function (k) {
@@ -868,6 +1004,17 @@
     markDirty();
   }
 
+  function pickLamp(ev) {
+    if (!lampGizmo.visible) return false;
+    var rect = canvas.getBoundingClientRect();
+    ndc.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+    ndc.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+    ray.setFromCamera(ndc, cam);
+    /* 手指点偏一点也不算落空，用一个大一圈的容差球当判定体 */
+    return ray.intersectObject(lampGlow, false).length > 0 ||
+      ray.intersectObject(lampBall, false).length > 0;
+  }
+
   canvas.addEventListener('pointerdown', function (ev) {
     if (ptr.down) return;
     ptr.down = true;
@@ -876,6 +1023,10 @@
     ptr.id = ev.pointerId;
     dragged = false;
     canvas.setPointerCapture(ev.pointerId);
+    if (pickLamp(ev)) {
+      ptr.mode = 'light';
+      return;
+    }
     var k = pick(ev);
     if (k) {
       ptr.mode = 'pose';
@@ -898,6 +1049,13 @@
 
     if (ptr.mode === 'pose') {
       rotateJoint(joints[current].group, dx, dy);
+    } else if (ptr.mode === 'light') {
+      /* 抓住灯拖：横着拖绕一圈，竖着拖抬高或压低，等于方位 + 高度两根滑杆 */
+      S.light.az = (S.light.az + dx * 0.55 + 360) % 360;
+      S.light.el = Math.max(-10, Math.min(88, S.light.el - dy * 0.32));
+      applyLight();
+      syncLightInputs();
+      save();
     } else if (ptr.mode === 'orbit') {
       S.view.az -= dx * 0.32;
       S.view.el = Math.max(-80, Math.min(86, S.view.el + dy * 0.28));
@@ -943,7 +1101,9 @@
   var autoTimer = 0;
   function autoAlign(delay) {
     clearTimeout(autoTimer);
-    autoTimer = setTimeout(function () {
+    autoTimer = setTimeout(function tick() {
+      /* 姿势还在动画里就等它停下：拿中间帧当依据会把身子"冻"在半跪的状态 */
+      if (tween) { autoTimer = setTimeout(tick, 120); return; }
       if (baseTop() == null) return;
       alignPose(true);
     }, delay || 400);
@@ -959,6 +1119,19 @@
     Array.prototype.forEach.call(poseBox.children, function (x) {
       x.classList.toggle('is-on', x === b);
     });
+  });
+
+  host.querySelector('.mm-bodies').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-body]');
+    if (!b) return;
+    var key = b.getAttribute('data-body');
+    if (key === S.body) return;
+    pushUndo();
+    Array.prototype.forEach.call(host.querySelectorAll('[data-body]'), function (x) {
+      x.classList.toggle('is-on', x === b);
+    });
+    setBody(key);
+    status(T.bodyDone);
   });
 
   host.querySelector('.mm-panel').addEventListener('click', function (ev) {
@@ -985,10 +1158,13 @@
         save();
       } else if (act === 'save') {
         var was = joints[current].mat.emissiveIntensity;
+        var wasLamp = lampGizmo.visible;
         joints[current].mat.emissiveIntensity = 0;
+        lampGizmo.visible = false;     /* 参考图里不要灯把手 */
         renderOnce();
         var url = canvas.toDataURL('image/png');
         joints[current].mat.emissiveIntensity = was;
+        lampGizmo.visible = wasLamp;
         markDirty();
         var a = document.createElement('a');
         a.href = url;
@@ -1163,6 +1339,17 @@
     setTimeout(function () { resize(); markDirty(); }, 60);
   }
 
+  /* 只刷新光这一栏的滑杆（拖灯把手时每帧都要跟上，不用整块面板对齐） */
+  function syncLightInputs() {
+    Array.prototype.forEach.call(host.querySelectorAll('input[data-light]'), function (inp) {
+      if (inp.type === 'checkbox') return;
+      var key = inp.getAttribute('data-light');
+      if (key !== 'az' && key !== 'el') return;
+      inp.value = S.light[key];
+      inp.nextElementSibling.textContent = Math.round(S.light[key]) + '°';
+    });
+  }
+
   /* 从本地存的光/视角恢复之后，把面板上的控件也对齐 */
   function syncControls() {
     var L = S.light;
@@ -1186,6 +1373,9 @@
     });
     Array.prototype.forEach.call(host.querySelectorAll('[data-seat]'), function (x) {
       x.classList.toggle('is-on', x.getAttribute('data-seat') === (L.seat || 'none'));
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-body]'), function (x) {
+      x.classList.toggle('is-on', x.getAttribute('data-body') === (S.body || 'adult'));
     });
     var distInp = host.querySelector('input[data-view="dist"]');
     distInp.value = S.view.dist;
@@ -1246,7 +1436,11 @@
   }
   if (typeof S.light.ground !== 'boolean') S.light.ground = true;
   if (SEATS.indexOf(S.light.seat) < 0) S.light.seat = 'none';
+  if (S.light.gizmo == null) S.light.gizmo = true;
   if (!bgOf(S.light.bg)) S.light.bg = 'cream';
+  if (!S.body) S.body = 'adult';
+  /* 存的是别的体型，就按那个体型重建骨架，再把手上的姿态贴回去 */
+  if (BODIES[S.body] && S.body !== 'adult') setBody(S.body);
   syncControls();
   paintFloatBtns();
   buildProp(S.light.ground, S.light.seat);

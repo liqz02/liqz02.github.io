@@ -36,6 +36,14 @@ Ten minutes, three moves, one sheet — a complete loop of looking.
 - **Float it.** The *Float workspace* button in the top-left corner of the canvas is the obvious way in; Alt+F does the same. The whole workspace lifts over the page while the page dims behind it, so all three columns fit on a laptop at 90–100% zoom. Alt+F again, Esc, or a click on the dimmed page puts it back.
 - **Save PNG.** Once the pose and light are right, click *Save PNG* and you get a reference image with no interface on it: print it beside your paper, or drop it next to your canvas.
 
+## Build and the light handle
+
+*Build* has five steps: child, teen, adult, slim, stout. It is not a uniform shrink — head, torso and limbs are scaled separately, so a child gets a big head on a short trunk and short legs, slim gets long limbs on a narrow body, and stout is the same height but thicker. Switching keeps whatever pose you are holding, re-frames the camera to the new height, and re-fits the pose to the current base: a child sitting on the stool neither sinks into it nor floats above it.
+
+The *Light handle* makes the light visible: it sits in the direction the key light comes from. Drag it sideways to swing the azimuth, up or down to raise the height — the same two sliders, gripped directly, with the terminator and the cast shadow following live. Untick it when it gets in the way; it never appears in the exported PNG.
+
+The fit itself is measured from the geometry: the underside of the pelvis when seated, the lowest point when standing, then a hair of clearance — a sliver of air rather than a clip.
+
 ## Base and backdrop
 
 The default is **ground mode**: there is a floor under the feet, the figure stands on it and the shadow has somewhere to land — the basic plate to draw on. The ground can be switched off, and then you get the completely empty field with the figure hanging in the backdrop, which is the cleanest way to study mass and light alone.
