@@ -29,6 +29,8 @@
         bg: '背景', front: '正面', side: '侧面', back: '背面', quarter: '三分四',
         ortho: '正交', dist: '距离', lock: '锁视角', save: '保存 PNG', full: '全屏',
         float: '浮动工作区 (Alt+F)',
+        pill: '⤢ 浮动工作区', pillOff: '⤡ 回到页面',
+        fit: '贴合底座', fitDone: '已按底座对齐', fitNone: '先选一个底座再贴合',
         prop: '底座', p_none: '空旷', p_floor: '地面', p_stool: '凳', p_chair: '椅',
         p_stairs: '台阶', p_platform: '平台', p_cylinder: '圆柱台',
         floatOn: '工作区已浮起，页面已虚化 · Esc 返回',
@@ -58,6 +60,8 @@
         bg: 'Paper', front: 'Front', side: 'Side', back: 'Back', quarter: '3/4',
         ortho: 'Ortho', dist: 'Distance', lock: 'Lock view', save: 'Save PNG', full: 'Fullscreen',
         float: 'Float workspace (Alt+F)',
+        pill: '⤢ Float workspace', pillOff: '⤡ Back in the page',
+        fit: 'Fit to base', fitDone: 'Aligned to the base', fitNone: 'Pick a base first, then fit',
         prop: 'Base', p_none: 'Empty', p_floor: 'Floor', p_stool: 'Stool', p_chair: 'Chair',
         p_stairs: 'Stairs', p_platform: 'Platform', p_cylinder: 'Plinth',
         floatOn: 'Workspace floated, page dimmed — Esc to return',
@@ -418,6 +422,7 @@
       KEYS.forEach(function (k) { setJoint(k, target[k]); });
       markDirty();
       syncSliders();
+      applyView();
       save();
       return;
     }
@@ -437,6 +442,7 @@
       if (t >= 1) {
         tween = null;
         syncSliders();
+        applyView();          /* 整体高度变了，镜头重新对准 */
         save();
       }
       return t < 1;
@@ -541,11 +547,44 @@
     save();
   }
 
+  /* ---------------- 姿态与底座自适应 ----------------
+   * 量出当前姿态的"最低着力点"，把整个木偶上下移动到与底座顶面齐平。
+   * 站立/行走这类：最低点落在脚上；坐/弓身这类，且底座是凳、椅、台阶、平台、圆柱台时，
+   * 改用骨盆底面做着力点，否则会变成"脚踩在凳面上、屁股悬空"。
+   */
+  var PROP_TOP = { none: 0, floor: 0, stool: 0.515, chair: 0.515, stairs: 0.48, platform: 0.18, cylinder: 0.46 };
+
+  function fitBase() {
+    var key = S.light.prop || 'none';
+    if (key === 'none') { status(T.fitNone); return; }
+    var top = PROP_TOP[key] == null ? 0 : PROP_TOP[key];
+    figure.updateMatrixWorld(true);
+
+    var sitBend = Math.abs(joints.hipL.group.rotation.x) > 0.55;
+    var kneeBend = Math.abs(joints.kneeL.group.rotation.x) > 0.35;
+    var seated = sitBend && kneeBend && key !== 'floor';
+    var contact;
+    if (seated) {
+      var wp = new THREE.Vector3();
+      joints.hips.group.getWorldPosition(wp);
+      contact = wp.y - 0.125;                 /* 骨盆椭球底面 */
+    } else {
+      contact = new THREE.Box3().setFromObject(figure).min.y;
+    }
+
+    var pose = copyPose(readPose());
+    pose.rootY = (pose.rootY || 0) + (top - contact);
+    pushUndo();
+    applyPose(pose, true);
+    status(T.fitDone);
+  }
+
   function applyView() {
     var v = S.view;
     var a = v.az * DEG;
     var e = v.el * DEG;
-    var tgt = new THREE.Vector3(0, 0.84, 0);
+    /* 镜头跟着木偶的整体高度走：站到凳、台、圆柱台上之后人变高了，画面不至于把头顶切掉 */
+    var tgt = new THREE.Vector3(0, 0.84 + (figure.position.y || 0) * 0.9, 0);
     var dir = new THREE.Vector3(
       Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)
     );
@@ -605,6 +644,7 @@
     '<aside class="mm-side"><div class="mm-card mm-joints-card">' +
       '<h4>' + T.joints + '</h4><div class="mm-joints"></div></div></aside>' +
     '<div class="mm-stage"><canvas></canvas>' +
+      '<button class="mm-floatbtn" data-act="float" type="button"></button>' +
       '<div class="mm-badge"></div><div class="mm-hint">' + T.hintOrbit + '</div></div>' +
     '<aside class="mm-panel">' +
       '<div class="mm-card"><h4>' + T.pose + '</h4>' +
@@ -650,7 +690,8 @@
       '<div class="mm-card"><h4>' + T.prop + '</h4>' +
         '<div class="mm-grid mm-props">' + PROPS.map(function (p) {
           return '<button class="mm-btn' + (p === 'none' ? ' is-on' : '') + '" data-prop="' + p + '">' + T['p_' + p] + '</button>';
-        }).join('') + '</div></div>' +
+        }).join('') + '</div>' +
+        '<button class="mm-btn mm-wide" data-act="fit" style="margin-top:5px">' + T.fit + '</button></div>' +
       '<div class="mm-card"><h4>' + T.view + '</h4>' +
         '<div class="mm-grid mm-views">' +
           '<button class="mm-btn is-on" data-view="front">' + T.front + '</button>' +
@@ -930,6 +971,8 @@
         if (document.fullscreenElement) document.exitFullscreen();
         else if (stage.requestFullscreen) stage.requestFullscreen();
         else status(T.fullHint);
+      } else if (act === 'fit') {
+        fitBase();
       } else if (act === 'float') {
         setFloat(!floating);
       }
@@ -1029,6 +1072,11 @@
   var homeParent = null;
   var homeNext = null;
   var floatBtns = host.querySelectorAll('[data-act="float"]');
+  var pillBtn = host.querySelector('.mm-floatbtn');
+  if (pillBtn) {
+    pillBtn.setAttribute('aria-label', T.float);
+    pillBtn.addEventListener('click', function (ev) { ev.stopPropagation(); setFloat(!floating); });
+  }
 
   var veil = document.createElement('div');
   veil.className = 'mm-veil';
@@ -1039,7 +1087,10 @@
   function paintFloatBtns() {
     Array.prototype.forEach.call(floatBtns, function (b) {
       b.classList.toggle('is-on', floating);
-      b.textContent = (floating ? T.floatOff : T.float);
+      var isPill = b.classList.contains('mm-floatbtn');
+      b.textContent = floating
+        ? (isPill ? T.pillOff : T.floatOff)
+        : (isPill ? T.pill : T.float);
     });
   }
 
@@ -1143,6 +1194,7 @@
   if (PROPS.indexOf(S.light.prop) < 0) S.light.prop = 'none';
   if (!bgOf(S.light.bg)) S.light.bg = 'cream';
   syncControls();
+  paintFloatBtns();
   buildProp(S.light.prop);
   badge.textContent = S.view.ortho ? T.ortho : '';
   applyLight();
