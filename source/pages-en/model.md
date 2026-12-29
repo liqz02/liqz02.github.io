@@ -30,7 +30,7 @@ Ten minutes, three moves, one sheet — a complete loop of looking.
 
 - **Joint tree and sliders.** Each row on the left is a joint, hanging from the pelvis down to the ankles. Select one and the three sliders on the right are its bend, twist and swing, to the exact degree — use them when dragging will not land.
 - **Drag the model directly.** Press and drag any part: it rotates as if you were pushing it, further drag means more rotation. `Ctrl+Z` puts one step back.
-- **Shadow on the floor.** The shadow is the evidence of contact: whether the foot is planted, whether the body floats. It reads faster than the legs do. Add the *Floor* base first, or the shadow has nowhere to land.
+- **Shadow on the floor.** The shadow is the evidence of contact: whether the foot is planted, whether the body floats. It reads faster than the legs do. The ground is on by default, so the shadow always has somewhere to land; turn the ground off and the figure hangs in pure backdrop with only its mass to read.
 - **Orthographic against perspective.** Use orthographic to measure head units and find the axis of symmetry; use perspective for actions with depth and for foreshortened hands and feet. They are two different looking tasks, not two styles.
 - **Paper tone and dark room.** White, cream, grey, dark. The darker the field, the more the lit planes jump — for the sketch exercise of "catch the brightest patch", use the dark one.
 - **Float it.** The *Float workspace* button in the top-left corner of the canvas is the obvious way in; Alt+F does the same. The whole workspace lifts over the page while the page dims behind it, so all three columns fit on a laptop at 90–100% zoom. Alt+F again, Esc, or a click on the dimmed page puts it back.
@@ -38,9 +38,11 @@ Ten minutes, three moves, one sheet — a complete loop of looking.
 
 ## Base and backdrop
 
-The default is **empty**: no floor, no stand, the figure simply hangs in the backdrop — the cleanest field for mass and light. When you need to judge whether a foot is planted or where the weight sits, add one piece from *Base*: floor, stool, chair, stairs, platform, plinth. Sit on the stool or chair, put a single-leg stand on the stairs, raise the model onto the plinth for a head study.
+The default is **ground mode**: there is a floor under the feet, the figure stands on it and the shadow has somewhere to land — the basic plate to draw on. The ground can be switched off, and then you get the completely empty field with the figure hanging in the backdrop, which is the cleanest way to study mass and light alone.
 
-You do not have to work out the height yourself: **Fit to base**, right under the base buttons, measures the lowest point of the current pose and slides the whole figure until it rests on the top of the base. Standing and walking rest on the feet; sitting and crouching rest on the pelvis — so pick Sit, choose the stool or chair, press fit once, and the seat lands exactly under the hips instead of the figure ending up with its feet on the stool and its backside in mid-air.
+Stool, chair, stairs, platform and plinth are no longer alternatives to the ground: they are **props that sit on top of it**, in their own *Add-ons (optional)* row. Sit the pose on the stool or chair, put a single-leg stand on the stairs, raise the model onto the plinth for a head study, or stand on the platform when you want to read where the weight lands. *None* returns you to open ground — add and remove during a drawing without changing the scene.
+
+You do not have to work out the height yourself: changing the pose or adding a prop aligns the figure once automatically — a seated pose lands on the seat, a standing one on the ground. **Fit to base** corrects it again after manual tweaks. Standing and walking rest on the feet; sitting and crouching rest on the pelvis — so pick Sit, then the stool, and the seat lands exactly under the hips instead of the figure ending up with its feet on the stool and its backside in mid-air.
 
 Six backdrops: white, cream, grey and dark, plus a studio gradient and a cyclorama. The gradient is bright in the middle and falls off at the edges — the closest thing to a lit photographic backdrop. The cyclorama wraps a wall all the way round, so turning to the side or the back never shows an edge.
 

@@ -315,6 +315,10 @@
   letter-spacing: 0.04em;
 }
 
+#mm .mm-sub.mm-sub-first {
+  margin-top: 0;
+}
+
 #mm .mm-props {
   grid-template-columns: 1fr 1fr 1fr;
 }

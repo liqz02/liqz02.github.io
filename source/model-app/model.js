@@ -30,8 +30,9 @@
         ortho: '正交', dist: '距离', lock: '锁视角', save: '保存 PNG', full: '全屏',
         float: '浮动工作区 (Alt+F)',
         pill: '⤢ 浮动工作区', pillOff: '⤡ 回到页面',
-        fit: '贴合底座', fitDone: '已按底座对齐', fitNone: '先选一个底座再贴合',
-        prop: '底座', p_none: '空旷', p_floor: '地面', p_stool: '凳', p_chair: '椅',
+        fit: '贴合底座', fitDone: '已按底座对齐', fitNone: '先打开地面，或加一件辅助底座',
+        prop: '底座', groundLabel: '地面', g_on: '有地面', g_off: '无地面',
+        seatLabel: '辅助（可选）', p_none: '无', p_floor: '地面', p_stool: '凳', p_chair: '椅',
         p_stairs: '台阶', p_platform: '平台', p_cylinder: '圆柱台',
         floatOn: '工作区已浮起，页面已虚化 · Esc 返回',
         floatOff: '已回到页面内',
@@ -61,8 +62,9 @@
         ortho: 'Ortho', dist: 'Distance', lock: 'Lock view', save: 'Save PNG', full: 'Fullscreen',
         float: 'Float workspace (Alt+F)',
         pill: '⤢ Float workspace', pillOff: '⤡ Back in the page',
-        fit: 'Fit to base', fitDone: 'Aligned to the base', fitNone: 'Pick a base first, then fit',
-        prop: 'Base', p_none: 'Empty', p_floor: 'Floor', p_stool: 'Stool', p_chair: 'Chair',
+        fit: 'Fit to base', fitDone: 'Aligned to the base', fitNone: 'Turn the ground on, or add a prop first',
+        prop: 'Base', groundLabel: 'Ground', g_on: 'Ground on', g_off: 'No ground',
+        seatLabel: 'Add-ons (optional)', p_none: 'None', p_floor: 'Floor', p_stool: 'Stool', p_chair: 'Chair',
         p_stairs: 'Stairs', p_platform: 'Platform', p_cylinder: 'Plinth',
         floatOn: 'Workspace floated, page dimmed — Esc to return',
         floatOff: 'Back in the page',
@@ -221,8 +223,10 @@
     { key: 'wall', bg: 0xf1ebde, ground: 0xe6dfd0, wallTone: 0xe4ddcd, css: 'linear-gradient(#f4eee1 0 55%, #cfc7b6 55% 100%)', wall: true }
   ];
 
-  /* 底座：默认「无」，就是完全空旷；其余都是自己加的，按需要选 */
-  var PROPS = ['none', 'floor', 'stool', 'chair', 'stairs', 'platform', 'cylinder'];
+  /* 底座分两层：地面是常驻的基本盘（默认开着），凳、椅、台阶、平台、圆柱台是可选的辅助件，
+   * 加在地面之上，用来当坐具、垫高、练单腿站立 */
+  var SEATS = ['none', 'stool', 'chair', 'stairs', 'platform', 'cylinder'];
+  var SEAT_TOP = { none: 0, stool: 0.515, chair: 0.515, stairs: 0.48, platform: 0.18, cylinder: 0.46 };
 
   /* ---------------- 场景 ---------------- */
 
@@ -310,37 +314,38 @@
     return pCyl(0.017, 0.021, topY, x, topY / 2, z);
   }
 
-  function buildProp(key) {
+  function buildProp(ground, seat) {
     propMeshes.forEach(function (m) { m.geometry.dispose(); propGroup.remove(m); });
     propMeshes = [];
     var add = function (m) { propMeshes.push(m); propGroup.add(m); };
 
-    if (key === 'floor') {
+    if (ground) {
       var floor = new THREE.Mesh(new THREE.CircleGeometry(30, 72), new THREE.MeshStandardMaterial({
         color: 0xe8e0cf, roughness: 1, metalness: 0
       }));
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
       add(floor);
-    } else if (key === 'stool') {
+    }
+    if (seat === 'stool') {
       add(pCyl(0.19, 0.19, 0.05, 0, 0.515, 0));
       [[0.12, 0.12], [-0.12, 0.12], [0.12, -0.12], [-0.12, -0.12]].forEach(function (p) {
         add(leg(p[0], p[1], 0.49));
       });
-    } else if (key === 'chair') {
+    } else if (seat === 'chair') {
       add(pBox(0.42, 0.05, 0.4, 0, 0.515, 0));
       add(pBox(0.42, 0.4, 0.045, 0, 0.73, -0.18));
       [[0.17, 0.16], [-0.17, 0.16], [0.17, -0.16], [-0.17, -0.16]].forEach(function (p) {
         add(leg(p[0], p[1], 0.49));
       });
-    } else if (key === 'stairs') {
+    } else if (seat === 'stairs') {
       for (var i = 0; i < 3; i++) {
         var h = 0.16 * (i + 1);
         add(pBox(0.92, h, 0.34, 0, h / 2, -0.34 * i - 0.17));
       }
-    } else if (key === 'platform') {
+    } else if (seat === 'platform') {
       add(pBox(0.94, 0.18, 0.94, 0, 0.09, 0));
-    } else if (key === 'cylinder') {
+    } else if (seat === 'cylinder') {
       add(pCyl(0.34, 0.36, 0.46, 0, 0.23, 0));
     }
     markDirty();
@@ -388,7 +393,7 @@
     view: { az: 0, el: 5, dist: 3.7, ortho: false, lock: false },
     light: {
       az: 38, el: 46, key: 2.1, fill: 0.55, rim: 0, shadow: true,
-      expo: 1, soft: 2.5, bg: 'cream', prop: 'none'
+      expo: 1, soft: 2.5, bg: 'cream', ground: true, seat: 'none'
     }
   };
   var current = 'hips';
@@ -530,8 +535,8 @@
       wallMesh.visible = false;
     }
 
-    /* 雾只和地面有关：默认「空旷」没有地面，就不需要雾；有地面时远端淡进背景 */
-    if (L.prop === 'floor') setFog(scene, b.grad || b.wall ? b.ground : b.bg);
+    /* 雾只和地面有关：把地面关掉就没有雾；有地面时远端淡进背景 */
+    if (L.ground) setFog(scene, b.grad || b.wall ? b.ground : b.bg);
     else scene.fog = null;
 
     propMeshes.forEach(function (m) {
@@ -542,27 +547,29 @@
   }
 
   function applyProp() {
-    buildProp(S.light.prop);
+    buildProp(!!S.light.ground, S.light.seat || 'none');
     applyLight();
     save();
   }
 
   /* ---------------- 姿态与底座自适应 ----------------
-   * 量出当前姿态的"最低着力点"，把整个木偶上下移动到与底座顶面齐平。
-   * 站立/行走这类：最低点落在脚上；坐/弓身这类，且底座是凳、椅、台阶、平台、圆柱台时，
-   * 改用骨盆底面做着力点，否则会变成"脚踩在凳面上、屁股悬空"。
+   * 量出当前姿态的"最低着力点"，把整个木偶上下移动到与承托面齐平：
+   * 地面模式下承托面就是地面（y=0）；加了辅助底座则用它顶面。
+   * 站立/行走落点在脚上；坐姿/弓身改用骨盆底面，否则会变成"脚踩在凳面上、屁股悬空"。
    */
-  var PROP_TOP = { none: 0, floor: 0, stool: 0.515, chair: 0.515, stairs: 0.48, platform: 0.18, cylinder: 0.46 };
+  function baseTop() {
+    var seat = S.light.seat || 'none';
+    if (seat === 'none') return S.light.ground ? 0 : null;
+    return SEAT_TOP[seat] == null ? 0 : SEAT_TOP[seat];
+  }
 
-  function fitBase() {
-    var key = S.light.prop || 'none';
-    if (key === 'none') { status(T.fitNone); return; }
-    var top = PROP_TOP[key] == null ? 0 : PROP_TOP[key];
+  function alignPose(animate) {
+    var top = baseTop();
+    if (top == null) { status(T.fitNone); return false; }
     figure.updateMatrixWorld(true);
 
-    var sitBend = Math.abs(joints.hipL.group.rotation.x) > 0.55;
-    var kneeBend = Math.abs(joints.kneeL.group.rotation.x) > 0.35;
-    var seated = sitBend && kneeBend && key !== 'floor';
+    var seated = Math.abs(joints.hipL.group.rotation.x) > 0.55 &&
+      Math.abs(joints.kneeL.group.rotation.x) > 0.35;
     var contact;
     if (seated) {
       var wp = new THREE.Vector3();
@@ -574,8 +581,13 @@
 
     var pose = copyPose(readPose());
     pose.rootY = (pose.rootY || 0) + (top - contact);
+    applyPose(pose, animate !== false);
+    return true;
+  }
+
+  function fitBase() {
+    if (!alignPose(true)) return;
     pushUndo();
-    applyPose(pose, true);
     status(T.fitDone);
   }
 
@@ -688,8 +700,14 @@
             '" data-bg="' + b.key + '" style="background:' + b.css + '" aria-label="' + b.key + '"></button>';
         }).join('') + '</div></div>' +
       '<div class="mm-card"><h4>' + T.prop + '</h4>' +
-        '<div class="mm-grid mm-props">' + PROPS.map(function (p) {
-          return '<button class="mm-btn' + (p === 'none' ? ' is-on' : '') + '" data-prop="' + p + '">' + T['p_' + p] + '</button>';
+        '<div class="mm-sub mm-sub-first">' + T.groundLabel + '</div>' +
+        '<div class="mm-grid">' +
+          '<button class="mm-btn is-on" data-ground="1">' + T.g_on + '</button>' +
+          '<button class="mm-btn" data-ground="0">' + T.g_off + '</button>' +
+        '</div>' +
+        '<div class="mm-sub">' + T.seatLabel + '</div>' +
+        '<div class="mm-grid mm-props">' + SEATS.map(function (p) {
+          return '<button class="mm-btn' + (p === 'none' ? ' is-on' : '') + '" data-seat="' + p + '">' + T['p_' + p] + '</button>';
         }).join('') + '</div>' +
         '<button class="mm-btn mm-wide" data-act="fit" style="margin-top:5px">' + T.fit + '</button></div>' +
       '<div class="mm-card"><h4>' + T.view + '</h4>' +
@@ -920,12 +938,24 @@
     if (b) select(b.getAttribute('data-joint'));
   });
 
+  /* 换姿态、换辅助底座之后自动对齐一次：坐姿要落到凳面、站姿要落到地面，
+   * 免得每次都得手动点「贴合底座」（点错也能再点一次纠正） */
+  var autoTimer = 0;
+  function autoAlign(delay) {
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(function () {
+      if (baseTop() == null) return;
+      alignPose(true);
+    }, delay || 400);
+  }
+
   poseBox.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-pose]');
     if (!b) return;
     pushUndo();
     var key = b.getAttribute('data-pose');
     applyPose(PRESETS[key], true);
+    autoAlign(400);
     Array.prototype.forEach.call(poseBox.children, function (x) {
       x.classList.toggle('is-on', x === b);
     });
@@ -990,14 +1020,26 @@
     }
   });
 
+  /* 地面开关（基本盘） */
+  host.querySelectorAll('[data-ground]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      S.light.ground = b.getAttribute('data-ground') === '1';
+      Array.prototype.forEach.call(host.querySelectorAll('[data-ground]'), function (x) {
+        x.classList.toggle('is-on', x === b);
+      });
+      applyProp();
+    });
+  });
+
   host.querySelector('.mm-props').addEventListener('click', function (ev) {
-    var b = ev.target.closest('[data-prop]');
+    var b = ev.target.closest('[data-seat]');
     if (!b) return;
-    S.light.prop = b.getAttribute('data-prop');
-    Array.prototype.forEach.call(host.querySelectorAll('[data-prop]'), function (x) {
+    S.light.seat = b.getAttribute('data-seat');
+    Array.prototype.forEach.call(host.querySelectorAll('[data-seat]'), function (x) {
       x.classList.toggle('is-on', x === b);
     });
     applyProp();
+    autoAlign(120);
   });
 
   host.querySelectorAll('input[data-axis]').forEach(function (inp) {    inp.addEventListener('pointerdown', function () { pushUndo(); });
@@ -1139,8 +1181,11 @@
     Array.prototype.forEach.call(host.querySelectorAll('[data-bg]'), function (x) {
       x.classList.toggle('is-on', x.getAttribute('data-bg') === L.bg);
     });
-    Array.prototype.forEach.call(host.querySelectorAll('[data-prop]'), function (x) {
-      x.classList.toggle('is-on', x.getAttribute('data-prop') === (L.prop || 'none'));
+    Array.prototype.forEach.call(host.querySelectorAll('[data-ground]'), function (x) {
+      x.classList.toggle('is-on', (x.getAttribute('data-ground') === '1') === !!L.ground);
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-seat]'), function (x) {
+      x.classList.toggle('is-on', x.getAttribute('data-seat') === (L.seat || 'none'));
     });
     var distInp = host.querySelector('input[data-view="dist"]');
     distInp.value = S.view.dist;
@@ -1191,11 +1236,20 @@
   /* 老版本存的数据没有这几个字段，补默认值 */
   if (S.light.expo == null) S.light.expo = 1;
   if (S.light.soft == null) S.light.soft = 2.5;
-  if (PROPS.indexOf(S.light.prop) < 0) S.light.prop = 'none';
+  /* 旧版只有一档「底座」，这里迁移成"地面 + 辅助件"两层：旧的凳/椅等改成地面开着再叠辅助件 */
+  if (S.light.seat == null) {
+    var oldProp = S.light.prop;
+    if (oldProp === 'none') { S.light.ground = false; S.light.seat = 'none'; }
+    else if (!oldProp || oldProp === 'floor') { S.light.ground = true; S.light.seat = 'none'; }
+    else { S.light.ground = true; S.light.seat = SEATS.indexOf(oldProp) >= 0 ? oldProp : 'none'; }
+    delete S.light.prop;
+  }
+  if (typeof S.light.ground !== 'boolean') S.light.ground = true;
+  if (SEATS.indexOf(S.light.seat) < 0) S.light.seat = 'none';
   if (!bgOf(S.light.bg)) S.light.bg = 'cream';
   syncControls();
   paintFloatBtns();
-  buildProp(S.light.prop);
+  buildProp(S.light.ground, S.light.seat);
   badge.textContent = S.view.ortho ? T.ortho : '';
   applyLight();
   resize();
