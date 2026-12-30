@@ -16,6 +16,7 @@ Every entry covers: what the finished object is, which materials it takes, how m
 
 ## Articles in this section
 
+- [Five Egg Cartons, a Ring of Flowers That Never Wilt](/2026/12/29/egg-carton-wreath/): six cuts a cup, two-cup layers, twenty-five flowers.
 - [Cut Newspaper into Strips, Weave a Basket for Yarn](/2026/12/28/newspaper-basket/): fourteen warps, over one under one, sized with glue.
 - [Twenty Pleats in a Sheet of Cardboard Make a Lamp](/2026/12/28/cardboard-lamp/): a pleated shade, foil lining, three light tests.
 - [A Balloon Holds a Papier-Mâché Mask](/2026/12/24/paper-mask/): three layers, two extra at the nose, balloon deflated out.
