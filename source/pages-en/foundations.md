@@ -83,7 +83,7 @@ To try it right in the browser, the site has a [sketchpad](/paint/): plug in a p
 The lessons below are new pieces written around process, one per line as they go live, with no separate announcement:
 
 - [The Five Stages of a Study: Look, Place, Block In, Refine, Finish](/2026/12/30/five-stages-of-a-study/) — live
-- One Sphere Is Enough: A Week of Five Values on a Single Ball
+- [One Ball Is Enough: A Week of Five Values on a Single Sphere](/2026/12/30/one-ball-five-values/) — live
 - Hatching Is Not Filling In: Three Grips, Three Kinds of Line
 - The Core Shadow Is a Band: Find It, Break It, Reconnect It
 - Three-Quarter View: Shift the Centreline and Every Feature Moves
