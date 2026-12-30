@@ -25,7 +25,7 @@ hexo.extend.injector.register(
     '@media (min-width:1261px){',
     '#wrapper .nav-main{justify-content:flex-start}',
     '#wrapper .nav-main .menu{order:0;margin:0 0 0 10px}',
-    '#wrapper .nav-main .m_search{order:0;margin-left:auto;margin-right:0;width:140px;min-width:140px}',
+    '#wrapper .nav-main .m_search{order:0;margin-left:auto;margin-right:0;width:120px;min-width:120px}',
     '.l_header .menu>ul>li>a{padding:0 7px}',
     '}',
     /* 501px 以上搜索框本身就是可见的，右上角那个放大镜图标（主题为小屏做的覆盖式搜索）

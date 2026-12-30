@@ -29,6 +29,8 @@ var slugize = require('hexo-util').slugize;
 
 var tagMapCache = null;
 
+var yaml = require('js-yaml');
+
 function readTagsFromFile(file) {
   var text;
   try {
@@ -38,6 +40,20 @@ function readTagsFromFile(file) {
   }
   var fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
   if (!fm) return [];
+
+  // 优先用 YAML 解析（兼容 tags: [a, b] 这种行内写法）
+  try {
+    var meta = yaml.load(fm[1]);
+    if (meta && meta.tags) {
+      return (Array.isArray(meta.tags) ? meta.tags : [meta.tags]).map(function (t) {
+        return String(t);
+      });
+    }
+    return [];
+  } catch (e) {
+    // 解析失败时退回逐行读取
+  }
+
   var tags = [];
   var collecting = false;
   fm[1].split(/\r?\n/).forEach(function (line) {
@@ -71,6 +87,11 @@ function buildTagMap() {
     files = [];
   }
 
+  // 先按「同位置即同一标签」统计票数，再取票数最高的译法
+  // （个别文章同一个英文标签译成了不同的中文，硬判 null 会让整组标签失去对照，
+  //  比如 素描 既被当作 Sketching 又被当作 Drawing Basics，投票取多数更稳）
+  var votes = { en: {}, zh: {} };
+
   files.forEach(function (f) {
     var zhFile = pathUtil.join(dirZh, f);
     if (!fs.existsSync(zhFile)) return;
@@ -82,30 +103,77 @@ function buildTagMap() {
     for (var i = 0; i < enTags.length; i++) {
       var enSlug = slugize(enTags[i], { transform: hexo.config.filename_case });
       var zhSlug = slugize(zhTags[i], { transform: hexo.config.filename_case });
-      // 同一标签在不同文章里译法不一致时不做映射，避免互相覆盖
-      if (map.en2zh[enSlug] && map.en2zh[enSlug] !== zhSlug) map.en2zh[enSlug] = null;
-      else if (map.en2zh[enSlug] !== null) map.en2zh[enSlug] = zhSlug;
-
-      if (map.zh2en[zhSlug] && map.zh2en[zhSlug] !== enSlug) map.zh2en[zhSlug] = null;
-      else if (map.zh2en[zhSlug] !== null) map.zh2en[zhSlug] = enSlug;
+      votes.en[enSlug] = votes.en[enSlug] || {};
+      votes.en[enSlug][zhSlug] = (votes.en[enSlug][zhSlug] || 0) + 1;
+      votes.zh[zhSlug] = votes.zh[zhSlug] || {};
+      votes.zh[zhSlug][enSlug] = (votes.zh[zhSlug][enSlug] || 0) + 1;
     }
   });
+
+  function pick(table) {
+    var out = {};
+    Object.keys(table).forEach(function (key) {
+      var best = null;
+      var bestN = 0;
+      Object.keys(table[key]).forEach(function (other) {
+        var n = table[key][other];
+        if (n > bestN) {
+          bestN = n;
+          best = other;
+        }
+      });
+      out[key] = best;
+    });
+    return out;
+  }
+
+  map.en2zh = pick(votes.en);
+  map.zh2en = pick(votes.zh);
 
   tagMapCache = map;
   return map;
 }
 
-// 返回标签页对应的另一种语言的路径（如 'tags/Life-Drawing/'），无对照则返回标签索引
+// 每个标签在各语言下的文章数（用于判断对方语言那个标签有没有第 N 页）
+function countTagsIn(dir) {
+  var counts = {};
+  var list = [];
+  try {
+    list = fs.readdirSync(dir).filter(function (f) { return /\.md$/i.test(f); });
+  } catch (e) {
+    return counts;
+  }
+  list.forEach(function (f) {
+    readTagsFromFile(pathUtil.join(dir, f)).forEach(function (t) {
+      var s = slugize(t, { transform: hexo.config.filename_case });
+      counts[s] = (counts[s] || 0) + 1;
+    });
+  });
+  return counts;
+}
+
+// 返回标签页对应的另一种语言的路径（如 'tags/Life-Drawing/page/2/'），无对照则返回标签索引
 function tagSuffixFor(path, zhBuild) {
-  var m = /^tags\/(.+?)\/(?:page\/\d+\/)?index\.html$/.exec(path);
+  var m = /^tags\/(.+?)\/(?:page\/(\d+)\/)?index\.html$/.exec(path);
   if (!m) return null;
 
   var slug = m[1];
+  var pageNo = m[2] ? Number(m[2]) : 1;
   var map = buildTagMap();
   var pair = zhBuild ? map.zh2en[slug] : map.en2zh[slug];
+  if (!pair) return 'tags/';
 
+  // 对方语言的同一个标签如果分页没那么长，就退回它的第一页，避免切过去 404
+  var perPage = Number(hexo.config.per_page) || 10;
+  if (!map.countEnAll) {
+    map.countEnAll = countTagsIn(pathUtil.join(hexo.source_dir, '_posts', 'en'));
+    map.countZhAll = countTagsIn(pathUtil.join(hexo.source_dir, '_posts', 'zh'));
+  }
+  var count = zhBuild ? (map.countEnAll[pair] || 0) : (map.countZhAll[pair] || 0);
+  var pages = Math.max(1, Math.ceil(count / perPage));
+  var keepPage = pageNo > 1 && pageNo <= pages;
   // 返回未编码的 slug，交给下面统一编码，避免 % 被二次转义
-  return pair ? 'tags/' + pair + '/' : 'tags/';
+  return 'tags/' + pair + '/' + (keepPage ? 'page/' + pageNo + '/' : '');
 }
 
 hexo.extend.filter.register('after_render:html', function (str, data) {

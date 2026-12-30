@@ -19,6 +19,19 @@ navbar:
     - name: __TRADITIONAL_ART__
       icon: fa-solid fa-pen-nib
       url: traditional-art/
+      rows:
+        - name: __NAV_ART_SKETCH__
+          icon: fa-solid fa-pencil
+          url: sketch/
+        - name: __NAV_ART_INK__
+          icon: fa-solid fa-brush
+          url: ink/
+        - name: __NAV_ART_OIL__
+          icon: fa-solid fa-palette
+          url: oil/
+        - name: __NAV_ART_MASTER__
+          icon: fa-solid fa-book-open
+          url: masterworks/
     - name: __LIFE_INNOVATION__
       icon: fa-solid fa-scissors
       url: life-innovation/

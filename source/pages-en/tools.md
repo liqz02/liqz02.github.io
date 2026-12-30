@@ -35,4 +35,4 @@ For figure lessons with nobody to sit for you. Thirteen joints turn one at a tim
 
 Draw the day's exercise in the [sketchpad](/paint/) first; when the lesson asks for a person, pose the [mannequin](/model/), save the reference, and draw from it. The two do not share a canvas — the mannequin produces a reference image, not a layer you can keep painting on.
 
-To get back to the writing, enter through [Traditional Art](/traditional-art/); to make physical objects, [Everyday Innovation](/life-innovation/); for screen-based work, start at the first lesson of [Contemporary Art](/modern-art/).
+To get back to the writing, enter through [Traditional Art](/traditional-art/); to make physical objects, [Everyday Innovation](/life-innovation/); for screen-based work, start at the first lesson of [Modern Art](/modern-art/).

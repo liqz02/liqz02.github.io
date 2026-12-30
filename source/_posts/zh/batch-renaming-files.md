@@ -141,7 +141,7 @@ Get-ChildItem *.jpg | Select-Object Name | Export-Csv rename-before.csv -NoTypeI
 
 第三周：把过去一年散落的图按 `年份/项目` 归档，统计一共省下多少次手动点击——多数人第一次做这件事，会从两小时压到十分钟。
 
-归档之后怎么排成一本画册，见[作品集与排版](/2026/12/23/portfolio-layout/)；旧图怎么重新利用，见[旧稿整理](/2026/12/28/old-work-reorganised/)。
+归档之后怎么排成一本画册，见[作品集与排版](/zh/2026/12/23/portfolio-layout/)；旧图怎么重新利用，见[旧稿整理](/zh/2026/12/28/old-work-reorganised/)。
 
 ---
 

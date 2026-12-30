@@ -39,6 +39,17 @@ hexo.extend.filter.register('after_render:html', function (str, data) {
   // 标题里的 / 等字符被转义过，取出来先用原文
   title = title.replace(/&#x2F;|&#47;/gi, '/').replace(/&amp;/g, '&');
 
+  // 标签汇总页（/tags/）：主题只留了占位符 "tags"
+  if (/^tags\/(page\/\d+\/)?index\.html$/i.test(path)) {
+    return replaceDescriptions(
+      str,
+      localize(
+        '全部标签一览：素描、水墨、油画、手工与电脑创作，按主题找文章最快的一条路，作者 liqz02。',
+        'Every tag on the site — sketching, ink, oil, craft and digital work. The quickest way to find posts by subject, by liqz02.'
+      )
+    );
+  }
+
   // 标签页：Tag: X - 站名 / 标签：X - 站名
   var tag = /^(?:Tag|标签)：?\s*[:：]?\s*(.+?)\s+-\s+/.exec(title);
   if (tag && /(^|\/)tags\//i.test(path)) {

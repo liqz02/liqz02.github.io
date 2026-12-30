@@ -111,7 +111,7 @@ tags:
 
 第三周：一天一条街，连续五天，每天记录"删掉了什么"，最后一天对照第一天看差别。
 
-街的透视怎么搭，回到[场景与透视](/2026/12/22/scene-perspective-layers/)；光怎么排，[数字光影](/2026/12/18/digital-lighting-setups/)里有三种现成的方案。
+街的透视怎么搭，回到[场景与透视](/zh/2026/12/22/scene-perspective-layers/)；光怎么排，[数字光影](/zh/2026/12/18/digital-lighting-setups/)里有三种现成的方案。
 
 ---
 

@@ -40,13 +40,9 @@ Never held a pencil: read the first five lessons of Pencil and Charcoal in order
 
 Already drawing: pick a sub-section by interest. **The recommended order is to get value and form solid in pencil before moving to ink or oil** — whatever ease you find in a new medium comes from that step.
 
-## Site notes (not lessons)
-- [Hello, World](/2026/12/04/hello-world/)
-- [Building a Bilingual Hexo Blog From Scratch](/2026/12/04/hexo-blog-setup/)
-
 ## The other line
 
-To make physical objects and turn old newspaper and cardboard into something usable, go to [Everyday Innovation](/life-innovation/). To draw on a screen instead, start at the first lesson of [Contemporary Art](/modern-art/). The three run independently and can go in parallel.
+To make physical objects and turn old newspaper and cardboard into something usable, go to [Everyday Innovation](/life-innovation/). To draw on a screen instead, start at the first lesson of [Modern Art](/modern-art/). The three run independently and can go in parallel.
 
 ## How to use this section
 
