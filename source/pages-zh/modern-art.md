@@ -33,6 +33,7 @@ author: liqz02
 - [从草图到成稿：一个角色的完整流程](/2026/12/18/rough-to-finish/)
 - [调色三件套：曲线、色阶、饱和度各管什么](/2026/12/18/color-grading-three-tools/)
 - [屏幕到纸：导出、印刷与色差](/2026/12/18/screen-to-paper/)
+- [批量命名：几条命令代替一个下午](/2026/12/29/batch-renaming-files/)
 
 ### 角色与场景
 - [角色三视图：让同一个角色在三个角度都不跑样](/2026/12/21/character-turnaround/)

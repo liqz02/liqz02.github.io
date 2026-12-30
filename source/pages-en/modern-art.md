@@ -33,6 +33,7 @@ Drawn with a mouse but never got it right: read the sections on pressure and lay
 - [From Rough to Finish: One Character, One Complete Workflow](/2026/12/18/rough-to-finish/)
 - [Three Grading Tools: What Curves, Levels and Saturation Each Actually Do](/2026/12/18/color-grading-three-tools/)
 - [Screen to Paper: Export, Print and the Colour in Between](/2026/12/18/screen-to-paper/)
+- [Batch Renaming: Three Commands Instead of an Afternoon](/2026/12/29/batch-renaming-files/)
 
 ### Characters and scenes
 - [Character Turnaround: Keeping One Character Consistent From Three Angles](/2026/12/21/character-turnaround/)
