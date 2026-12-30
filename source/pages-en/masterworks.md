@@ -19,13 +19,14 @@ One painting per piece. Draw a sheet the same day; it beats reading three.
 - [Dürer, Praying Hands: the middle tone is not drawn](/2027/01/06/read-durer-hands/)
 - [Leonardo's drapery studies: folds only have three directions](/2027/01/07/read-leonardo-drapery/)
 - [Rembrandt: one lit edge is enough](/2027/01/08/read-rembrandt-light/)
+- [Millet's Gleaners: three figures on one diagonal](/2027/01/09/read-millet-figures/)
 
 ## Planned (ten)
 
 1. **Dürer, *Praying Hands*** — how structure lines settled a hand five hundred years early (published)
 2. **Leonardo, drapery studies** — the three directions a fold can take (published)
 3. **Rembrandt's drawings** — one lit edge does the whole volume (published)
-4. **Millet's studies for *The Gleaners*** — three figures on one diagonal
+4. **Millet's studies for *The Gleaners*** — three figures on one diagonal (published)
 5. **Hokusai, *The Great Wave*** — the layer and the drive of water
 6. **Van Gogh's drawings** — dot and line density instead of shading
 7. **Seurat in conté** — the blackest black is the paper's tooth
