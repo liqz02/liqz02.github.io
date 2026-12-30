@@ -16,7 +16,7 @@ navbar:
     - name: __NAV_BLOG__
       icon: fa-solid fa-rss
       url: /
-    - name: __TRADITIONAL_ART__
+    - name: __NAV_SEC_TRAD__
       icon: fa-solid fa-pen-nib
       url: traditional-art/
       rows:
@@ -32,12 +32,15 @@ navbar:
         - name: __NAV_ART_MASTER__
           icon: fa-solid fa-book-open
           url: masterworks/
-    - name: __LIFE_INNOVATION__
+    - name: __NAV_SEC_LIFE__
       icon: fa-solid fa-scissors
       url: life-innovation/
-    - name: __MODERN_ART__
+    - name: __NAV_SEC_MODERN__
       icon: fa-solid fa-desktop
       url: modern-art/
+    - name: __NAV_FOUNDATIONS__
+      icon: fa-solid fa-graduation-cap
+      url: foundations/
     - name: __NAV_TOOLS__
       icon: fa-solid fa-toolbox
       url: tools/

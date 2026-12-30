@@ -69,7 +69,8 @@ Can draw a still life but not a likeness: enter the portrait line, read the over
 - [Hands in Motion: Why They Must Always Be Drawn Half a Beat Early](/2026/12/18/hands-in-motion/)
 - [Light, Advanced: One Object, Four Lights, Four Characters](/2026/12/18/light-advanced/)
 
-### Materials and Method (five lessons)
+### Materials and Method (six lessons)
+- [The Five Stages of a Study: Look, Place, Block In, Refine, Finish](/2026/12/30/five-stages-of-a-study/)
 - [Materials and Tools: The Six Things You Actually Need](/2026/12/16/materials-and-tools/)
 - [Size and Paper: The Sheet Decides How You Draw](/2026/12/16/size-and-paper/)
 - [First Steps in Colour: Three Habits to Change](/2026/12/18/color-first-steps/)

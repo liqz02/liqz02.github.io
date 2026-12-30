@@ -36,6 +36,8 @@ Two more variables arrive, colour and body, but the first rule is still the penc
 
 ## Where to begin
 
+Never held a pencil, or unsure what order to read in? Start with [Foundations](/foundations/) — six stages arranged as one route, one or two lessons each. To browse by medium instead, read on.
+
 Never held a pencil: read the first five lessons of Pencil and Charcoal in order — lines, perspective and structure, solid groups, texture, copying and correcting. Those five are the foundation; revisit them even if you think you've done them.
 
 Already drawing: pick a sub-section by interest. **The recommended order is to get value and form solid in pencil before moving to ink or oil** — whatever ease you find in a new medium comes from that step.

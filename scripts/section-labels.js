@@ -20,11 +20,16 @@ var SECTION_PAIRS = [
 
 // 通用 UI 词：内置中英双语，按当前构建语言选取
 var UI_PAIRS = [
+  // 导航一级项用短名（英文全名如 "Everyday Innovation" 会让 9 项在 1280 宽溢出）
+  { token: '__NAV_SEC_TRAD__', en: 'Traditional', zh: '传统艺术' },
+  { token: '__NAV_SEC_LIFE__', en: 'Everyday', zh: '生活创新' },
+  { token: '__NAV_SEC_MODERN__', en: 'Modern', zh: '现代艺术' },
   { token: '__NAV_BLOG__', en: 'Blog', zh: '博客' },
   { token: '__NAV_ARCHIVES__', en: 'Archives', zh: '归档' },
   { token: '__NAV_TAGS__', en: 'Tags', zh: '标签' },
   { token: '__NAV_DRAW__', en: 'Draw', zh: '作画' },
   { token: '__NAV_MODEL__', en: 'Model', zh: '模特' },
+  { token: '__NAV_FOUNDATIONS__', en: 'Foundations', zh: '基础训练营' },
   { token: '__NAV_TOOLS__', en: 'Tools', zh: '工具专区' },
   { token: '__NAV_TOOL_CANVAS__', en: 'Sketchpad', zh: '作画板' },
   { token: '__NAV_TOOL_MODEL__', en: 'Mannequin', zh: '模特' },
