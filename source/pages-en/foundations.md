@@ -84,7 +84,7 @@ The lessons below are new pieces written around process, one per line as they go
 
 - [The Five Stages of a Study: Look, Place, Block In, Refine, Finish](/2026/12/30/five-stages-of-a-study/) — live
 - [One Ball Is Enough: A Week of Five Values on a Single Sphere](/2026/12/30/one-ball-five-values/) — live
-- Hatching Is Not Filling In: Three Grips, Three Kinds of Line
+- [Hatching Is Not Filling In: Three Grips, Three Kinds of Line](/2026/12/30/three-grips-three-lines/) — live
 - The Core Shadow Is a Band: Find It, Break It, Reconnect It
 - Three-Quarter View: Shift the Centreline and Every Feature Moves
 - Three Divisions Are Only a Start: Five Face Shapes, Five Corrections
