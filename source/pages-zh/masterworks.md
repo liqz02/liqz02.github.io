@@ -20,6 +20,7 @@ author: liqz02
 - [达·芬奇衣褶习作：布褶只有三种折向](/zh/2027/01/07/read-leonardo-drapery/)
 - [伦勃朗素描：一条亮边就够](/zh/2027/01/08/read-rembrandt-light/)
 - [米勒《拾穗者》：三个人排成一条斜线](/zh/2027/01/09/read-millet-figures/)
+- [北斋《神奈川冲浪里》：浪的层与势](/zh/2027/01/10/read-hokusai-wave/)
 
 ## 计划（十篇）
 

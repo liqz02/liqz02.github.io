@@ -20,6 +20,7 @@ One painting per piece. Draw a sheet the same day; it beats reading three.
 - [Leonardo's drapery studies: folds only have three directions](/2027/01/07/read-leonardo-drapery/)
 - [Rembrandt: one lit edge is enough](/2027/01/08/read-rembrandt-light/)
 - [Millet's Gleaners: three figures on one diagonal](/2027/01/09/read-millet-figures/)
+- [Hokusai's Great Wave: layers, and the force between them](/2027/01/10/read-hokusai-wave/)
 
 ## Planned (ten)
 
@@ -27,7 +28,7 @@ One painting per piece. Draw a sheet the same day; it beats reading three.
 2. **Leonardo, drapery studies** — the three directions a fold can take (published)
 3. **Rembrandt's drawings** — one lit edge does the whole volume (published)
 4. **Millet's studies for *The Gleaners*** — three figures on one diagonal (published)
-5. **Hokusai, *The Great Wave*** — the layer and the drive of water
+5. **Hokusai, *The Great Wave*** — the layer and the drive of water (published)
 6. **Van Gogh's drawings** — dot and line density instead of shading
 7. **Seurat in conté** — the blackest black is the paper's tooth
 8. **Kollwitz's self-portraits** — what a face has left when the darks are pushed to the limit
