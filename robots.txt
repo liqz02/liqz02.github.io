@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# 站点地图（同时收录中英文页面）
+Sitemap: https://yeolle.com/sitemap.xml

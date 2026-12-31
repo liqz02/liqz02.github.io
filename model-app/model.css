@@ -1,0 +1,562 @@
+/* 工具比正文栏宽一点：三栏（关节 / 画布 / 面板）在 620px 的正文里塞不下
+ * 上限 940px 是为了让画布区仍有 500px 左右；手机上退回 100% */
+.dp-wide {
+  width: min(940px, calc(100vw - 32px));
+  margin-left: calc((100% - min(940px, calc(100vw - 32px))) / 2);
+  margin-right: 0;
+}
+
+@media (max-width: 880px) {
+  .dp-wide {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+/* 站内人体模特（可摆姿势 + 可调光影）样式
+ * 全部限定在 #mm 下，避免影响博客主题；配色沿用站内画布的"纸 + 赭"一套
+ */
+
+#mm {
+  --mm-ink: #23201b;
+  --mm-paper: #fbf9f4;
+  --mm-line: #e4dfd3;
+  --mm-soft: #f2eee4;
+  --mm-accent: #c2410c;
+  --mm-radius: 12px;
+  display: grid;
+  grid-template-columns: 172px minmax(0, 1fr) 248px;
+  gap: 10px;
+  margin: 18px 0 6px;
+  padding: 10px;
+  border: 1px solid var(--mm-line);
+  border-radius: 16px;
+  background: #f6f3ec;
+  color: var(--mm-ink);
+  font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-user-select: none;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+#mm *,
+#mm *::before,
+#mm *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- 左侧关节列表 ---------- */
+#mm .mm-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#mm .mm-card {
+  padding: 9px 10px;
+  border: 1px solid var(--mm-line);
+  border-radius: var(--mm-radius);
+  background: #fff;
+}
+
+#mm .mm-card h4 {
+  margin: 0 0 7px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8b8577;
+}
+
+#mm .mm-joints-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+#mm .mm-joints {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  min-height: 0;
+  margin: 0 -2px;
+  padding: 0 2px;
+}
+
+#mm .mm-joint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #4a453d;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+#mm .mm-joint:hover {
+  background: var(--mm-soft);
+}
+
+#mm .mm-joint.is-on {
+  background: #fbe9dd;
+  color: #8c3b1f;
+  font-weight: 600;
+}
+
+#mm .mm-joint .mm-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.45;
+  flex: none;
+}
+
+#mm .mm-joint.is-pair {
+  padding-left: 16px;
+}
+
+#mm .mm-joint.is-pair .mm-dot {
+  opacity: 0.25;
+}
+
+/* ---------- 中间画布 ---------- */
+#mm .mm-stage {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--mm-radius);
+  background: #eae5da;
+  overflow: hidden;
+  height: min(64vh, 640px);
+  min-height: 380px;
+}
+
+#mm .mm-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+#mm .mm-stage.is-posing canvas {
+  cursor: grabbing;
+}
+
+#mm .mm-hint {
+  position: absolute;
+  left: 10px;
+  top: 42px;
+  max-width: calc(100% - 92px);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(33, 31, 27, 0.62);
+  color: #fff;
+  font-size: 10.5px;
+  line-height: 1.6;
+  pointer-events: none;
+}
+
+/* 画布左上角最显眼的浮动入口：一眼看到就能点，Alt+F 之外多一条明路 */
+#mm .mm-floatbtn {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 3;
+  padding: 5px 12px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 999px;
+  background: #8c3b1f;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(60, 32, 18, 0.28);
+  transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+#mm .mm-floatbtn:hover {
+  background: #a14724;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(60, 32, 18, 0.32);
+}
+
+#mm .mm-floatbtn.is-on {
+  background: #fff;
+  color: #6f3418;
+  border-color: rgba(111, 52, 24, 0.35);
+}
+
+#mm .mm-badge {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  color: #5b5650;
+  font-size: 11px;
+  pointer-events: none;
+}
+
+/* 全屏时铺满整个屏幕，画布自己会跟着重算尺寸 */
+#mm .mm-stage:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
+  background: #eae5da;
+}
+
+/* ---------- 右侧面板 ---------- */
+#mm .mm-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+#mm .mm-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+#mm .mm-btn {
+  padding: 6px 8px;
+  border: 1px solid var(--mm-line);
+  border-radius: 8px;
+  background: #fff;
+  color: #3f3a33;
+  font: inherit;
+  font-size: 12px;
+  text-align: center;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#mm .mm-btn:hover {
+  border-color: #cbbfae;
+  background: #fbf7ee;
+}
+
+#mm .mm-btn.is-on {
+  border-color: var(--mm-accent);
+  color: #8c3b1f;
+  background: #fbe9dd;
+  font-weight: 600;
+}
+
+#mm .mm-btn.mm-wide {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+#mm .mm-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+
+#mm .mm-row:last-child {
+  margin-bottom: 0;
+}
+
+#mm .mm-row label {
+  flex: none;
+  width: 46px;
+  color: #6b655a;
+  font-size: 11.5px;
+}
+
+#mm .mm-row output {
+  flex: none;
+  width: 34px;
+  text-align: right;
+  color: #8b8577;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+#mm input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  height: 3px;
+  margin: 0;
+  border-radius: 2px;
+  accent-color: var(--mm-accent);
+  background: #ddd6c8;
+  cursor: pointer;
+}
+
+#mm .mm-swatches {
+  display: flex;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+#mm .mm-sub {
+  margin: 7px 0 3px;
+  color: #8b8577;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+}
+
+#mm .mm-sub.mm-sub-first {
+  margin-top: 0;
+}
+
+#mm .mm-props {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+#mm .mm-props .mm-btn {
+  font-size: 11.5px;
+  padding: 5px 4px;
+}
+
+/* 动物：这一栏的按钮也是三列，已加入的动物排成可点掉的小标签 */
+#mm .mm-animals {
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+}
+
+#mm .mm-animals .mm-btn {
+  font-size: 11.5px;
+  padding: 5px 3px;
+}
+
+#mm .mm-animal-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+  min-height: 22px;
+}
+
+#mm .mm-tag {
+  font-size: 11px;
+  padding: 3px 7px;
+  border-color: #cdb8a4;
+  background: #f3e6da;
+}
+
+#mm .mm-empty {
+  font-size: 11px;
+  color: #a49d8d;
+  line-height: 22px;
+}
+
+#mm .mm-swatch {
+  flex: 1;
+  height: 22px;
+  border: 1px solid #d8d0bf;
+  border-radius: 6px;
+  padding: 0;
+  cursor: pointer;
+}
+
+#mm .mm-swatch.is-on {
+  outline: 2px solid var(--mm-accent);
+  outline-offset: 1px;
+}
+
+#mm .mm-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 5px;
+  color: #4a453d;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#mm .mm-check input {
+  accent-color: var(--mm-accent);
+  margin: 0;
+}
+
+#mm .mm-selected {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 6px;
+  color: #8b8577;
+  font-size: 11px;
+}
+
+#mm .mm-selected b {
+  color: #8c3b1f;
+  font-size: 12.5px;
+}
+
+#mm .mm-status {
+  margin-top: 6px;
+  min-height: 15px;
+  color: #8b8577;
+  font-size: 10.5px;
+}
+
+#mm .mm-fail {
+  margin: 0;
+  padding: 18px;
+  color: #8c3b1f;
+}
+
+/* ---------- 浮动工作区：页面虚化、工具钉在视口上 ---------- */
+#mm.mm-float {
+  position: fixed;
+  inset: max(14px, 4vh) max(14px, 4vw);
+  z-index: 9995;
+  margin: 0;
+  height: auto;
+  grid-template-rows: minmax(0, 1fr);
+  box-shadow: 0 26px 80px rgba(20, 18, 14, 0.42);
+  overflow: hidden;
+}
+
+#mm.mm-float .mm-joints-card {
+  height: 100%;
+}
+
+#mm.mm-float .mm-stage {
+  height: 100%;
+  min-height: 0;
+}
+
+#mm.mm-float .mm-panel {
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.mm-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: rgba(26, 23, 18, 0.40);
+  -webkit-backdrop-filter: blur(6px) saturate(0.92);
+  backdrop-filter: blur(6px) saturate(0.92);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+.mm-veil.is-on {
+  opacity: 1;
+  visibility: visible;
+  cursor: zoom-out;
+}
+
+/* 浮动期间锁页面滚动，退出自动恢复 */
+html.mm-lock,
+html.mm-lock body {
+  overflow: hidden !important;
+}
+
+/* 浮动时右下角的语言切换会被压住，先让位，退出后回来 */
+html.mm-lock .hexo-lang-switch {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+@media (max-width: 900px) {
+  #mm.mm-float {
+    inset: 8px;
+    overflow-y: auto;
+    align-content: start;
+    grid-auto-rows: auto;
+  }
+
+  #mm.mm-float .mm-stage {
+    height: 52vh;
+    min-height: 260px;
+  }
+
+  #mm.mm-float .mm-panel {
+    overflow: visible;
+  }
+}
+
+@media (max-height: 720px) {
+  #mm.mm-float .mm-stage {
+    min-height: 340px;
+  }
+}
+
+/* ---------- 窄容器：单列（由脚本按容器宽度加 .mm-narrow） ---------- */
+#mm.mm-narrow {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#mm.mm-narrow .mm-joints-card {
+  height: auto;
+}
+
+#mm.mm-narrow .mm-joints {
+  flex-direction: row;
+  flex-wrap: wrap;
+  max-height: 92px;
+}
+
+#mm.mm-narrow .mm-joint {
+  padding-left: 7px !important;
+}
+
+#mm.mm-narrow .mm-stage {
+  height: 46vh;
+  min-height: 300px;
+}
+
+#mm.mm-narrow .mm-panel {
+  overflow: visible;
+}
+
+@media (max-width: 880px) {
+  #mm {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 8px;
+  }
+
+  #mm .mm-joints-card {
+    height: auto;
+  }
+
+  #mm .mm-joints {
+    flex-direction: row;
+    flex-wrap: wrap;
+    max-height: 96px;
+  }
+
+  #mm .mm-joint {
+    padding-left: 7px !important;
+  }
+
+  #mm .mm-stage {
+    order: -1;
+    height: 340px;
+    min-height: 300px;
+  }
+
+  #mm .mm-panel {
+    overflow: visible;
+  }
+}
+
+@media (max-height: 760px) {
+  #mm .mm-stage {
+    height: 420px;
+  }
+}
