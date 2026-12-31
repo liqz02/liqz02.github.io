@@ -65,6 +65,7 @@ Drawn with a mouse but never got it right: read the sections on pressure and lay
 - [Seasons and Planting: How One Road Changes Across Four Seasons](/2026/12/28/seasons-and-planting/)
 - [Animatic: Giving a Static Board a Sense of Time](/2026/12/28/animatic-timing/)
 - [The Hire-Me Page: The One Page Your Portfolio Cannot Do](/2026/12/29/hire-me-page/)
+- [Client Emails: Five Messages That Carry a Whole Project](/2026/12/31/client-email-templates/)
 
 ## The other lines
 

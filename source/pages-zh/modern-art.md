@@ -65,6 +65,7 @@ author: liqz02
 - [季节与植被：同一条路在四季里怎么变](/zh/2026/12/28/seasons-and-planting/)
 - [动态分镜：给静态分镜配上时间](/zh/2026/12/28/animatic-timing/)
 - [个人品牌页：作品集之外还要一页](/zh/2026/12/29/hire-me-page/)
+- [客户沟通模板：五封邮件走完一个项目](/zh/2026/12/31/client-email-templates/)
 
 ## 另一条线
 
