@@ -34,6 +34,7 @@ author: liqz02
 - [调色三件套：曲线、色阶、饱和度各管什么](/zh/2026/12/18/color-grading-three-tools/)
 - [屏幕到纸：导出、印刷与色差](/zh/2026/12/18/screen-to-paper/)
 - [批量命名：几条命令代替一个下午](/zh/2026/12/29/batch-renaming-files/)
+- [备份与版本：一张图改到第 12 版还能找回来](/zh/2026/12/30/backups-and-versions/)
 
 ### 角色与场景
 - [角色三视图：让同一个角色在三个角度都不跑样](/zh/2026/12/21/character-turnaround/)
