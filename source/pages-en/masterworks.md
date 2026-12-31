@@ -21,6 +21,7 @@ One painting per piece. Draw a sheet the same day; it beats reading three.
 - [Rembrandt: one lit edge is enough](/2027/01/08/read-rembrandt-light/)
 - [Millet's Gleaners: three figures on one diagonal](/2027/01/09/read-millet-figures/)
 - [Hokusai's Great Wave: layers, and the force between them](/2027/01/10/read-hokusai-wave/)
+- [Seurat in conté: the paper's grain is already the black](/2027/01/11/read-seurat-conte/)
 
 ## Planned (ten)
 
@@ -30,7 +31,7 @@ One painting per piece. Draw a sheet the same day; it beats reading three.
 4. **Millet's studies for *The Gleaners*** — three figures on one diagonal (published)
 5. **Hokusai, *The Great Wave*** — the layer and the drive of water (published)
 6. **Van Gogh's drawings** — dot and line density instead of shading
-7. **Seurat in conté** — the blackest black is the paper's tooth
+7. **Seurat in conté** — the blackest black is the paper's tooth (published)
 8. **Kollwitz's self-portraits** — what a face has left when the darks are pushed to the limit
 9. **Morandi's bottles** — why grey can hold a form
 10. **Qi Baishi's shrimp** — five tones of ink doing the work of volume
